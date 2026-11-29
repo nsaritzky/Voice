@@ -118,13 +118,14 @@ internal constructor(
     val params = parseRedirectCallback(callbackUri) ?: return ProxyLoginResult.Failed
     if (params["error"] != null) {
       pendingProxyBrowserAuth = null
-      return ProxyLoginResult.WrongCredentials
+      Logger.w("The browser sign in returned an error")
+      return ProxyLoginResult.Failed
     }
     val activeChallenge = pendingProxyBrowserAuth?.challenge ?: lastProxyChallenge
     val rawToken = params["token"]
     if (!rawToken.isNullOrBlank() && activeChallenge != null) {
       pendingProxyBrowserAuth = null
-      return serverFinder.findWithProxy(
+      return findWithProxyAfterBrowserLogin(
         activeChallenge.serverUrl,
         ProxyAuth(
           username = AUTHENTIK_TOKEN_USERNAME,
@@ -137,7 +138,7 @@ internal constructor(
     val password = params["password"]
     if (!username.isNullOrBlank() && password != null && activeChallenge != null) {
       pendingProxyBrowserAuth = null
-      return serverFinder.findWithProxy(
+      return findWithProxyAfterBrowserLogin(
         activeChallenge.serverUrl,
         ProxyAuth(username = username.trim(), password = password),
       )
@@ -158,11 +159,21 @@ internal constructor(
       )
     return when (exchange) {
       is OAuthExchangeResult.Success ->
-        serverFinder.findWithProxy(pending.challenge.serverUrl, exchange.proxyAuth)
-      OAuthExchangeResult.Rejected -> ProxyLoginResult.WrongCredentials
+        findWithProxyAfterBrowserLogin(pending.challenge.serverUrl, exchange.proxyAuth)
+      OAuthExchangeResult.Rejected -> ProxyLoginResult.Failed
       OAuthExchangeResult.Unreachable -> ProxyLoginResult.Unreachable
       OAuthExchangeResult.Failed -> ProxyLoginResult.Failed
     }
+  }
+
+  private suspend fun findWithProxyAfterBrowserLogin(
+    serverUrl: String,
+    proxyAuth: ProxyAuth,
+  ): ProxyLoginResult {
+    val result = serverFinder.findWithProxy(serverUrl, proxyAuth)
+    if (result != ProxyLoginResult.WrongCredentials) return result
+    Logger.w("The proxy declined access after the browser sign in")
+    return ProxyLoginResult.Failed
   }
 
   override suspend fun loginToProxy(

@@ -175,7 +175,12 @@ internal class AudiobookshelfHttp(
         val subjectTokens =
           when (subjectOutcome) {
             is OAuthCallOutcome.Success -> subjectOutcome.tokens
-            OAuthCallOutcome.Rejected -> return@withContext OAuthExchangeResult.Rejected
+            is OAuthCallOutcome.Rejected -> {
+              Logger.w(
+                "The token endpoint rejected the authorization code: HTTP ${subjectOutcome.status}",
+              )
+              return@withContext OAuthExchangeResult.Rejected
+            }
             OAuthCallOutcome.Failed -> return@withContext OAuthExchangeResult.Failed
           }
         val subjectAccessToken =
@@ -192,7 +197,12 @@ internal class AudiobookshelfHttp(
         val (proxyPassword, expiresAtMs) =
           when (resolvedToken) {
             is ProxyTokenResolution.Success -> resolvedToken.token to resolvedToken.expiresAtEpochMs
-            ProxyTokenResolution.Rejected -> return@withContext OAuthExchangeResult.Rejected
+            is ProxyTokenResolution.Rejected -> {
+              Logger.w(
+                "The token endpoint rejected the proxy federation: HTTP ${resolvedToken.status}",
+              )
+              return@withContext OAuthExchangeResult.Rejected
+            }
             ProxyTokenResolution.Failed -> return@withContext OAuthExchangeResult.Failed
           }
         OAuthExchangeResult.Success(
@@ -242,7 +252,7 @@ internal class AudiobookshelfHttp(
             ?: jwtExpiryEpochMs(token)
         ProxyTokenResolution.Success(token, expiresAt)
       }
-      OAuthCallOutcome.Rejected -> ProxyTokenResolution.Rejected
+      is OAuthCallOutcome.Rejected -> ProxyTokenResolution.Rejected(federated.status)
       OAuthCallOutcome.Failed -> ProxyTokenResolution.Failed
     }
   }
@@ -255,7 +265,7 @@ internal class AudiobookshelfHttp(
     client.newCall(request).execute().use { response ->
       if (!response.isSuccessful) {
         return if (response.code in setOf(400, 401, 403)) {
-          OAuthCallOutcome.Rejected
+          OAuthCallOutcome.Rejected(response.code)
         } else {
           OAuthCallOutcome.Failed
         }
@@ -355,7 +365,7 @@ internal class AudiobookshelfHttp(
       try {
         when (val outcome = postOAuthForm(tokenEndpoint, refreshBody)) {
           is OAuthCallOutcome.Success -> outcome.tokens
-          OAuthCallOutcome.Rejected -> return ProxyRefreshOutcome.Rejected
+          is OAuthCallOutcome.Rejected -> return ProxyRefreshOutcome.Rejected
           OAuthCallOutcome.Failed -> return ProxyRefreshOutcome.Failed
         }
       } catch (e: IOException) {
@@ -380,7 +390,7 @@ internal class AudiobookshelfHttp(
     val (newPassword, expiresAt) =
       when (resolved) {
         is ProxyTokenResolution.Success -> resolved.token to resolved.expiresAtEpochMs
-        ProxyTokenResolution.Rejected -> return ProxyRefreshOutcome.Rejected
+        is ProxyTokenResolution.Rejected -> return ProxyRefreshOutcome.Rejected
         ProxyTokenResolution.Failed -> return ProxyRefreshOutcome.Failed
       }
     val updatedProxy =
@@ -589,7 +599,7 @@ internal fun HttpUrl.isAuthentikAuthorizeUrl(): Boolean {
 private sealed interface OAuthCallOutcome {
   data class Success(val tokens: OAuthTokenResponse) : OAuthCallOutcome
 
-  data object Rejected : OAuthCallOutcome
+  data class Rejected(val status: Int) : OAuthCallOutcome
 
   data object Failed : OAuthCallOutcome
 }
@@ -600,7 +610,7 @@ private sealed interface ProxyTokenResolution {
     val expiresAtEpochMs: Long?,
   ) : ProxyTokenResolution
 
-  data object Rejected : ProxyTokenResolution
+  data class Rejected(val status: Int) : ProxyTokenResolution
 
   data object Failed : ProxyTokenResolution
 }

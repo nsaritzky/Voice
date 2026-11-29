@@ -416,6 +416,44 @@ class BookOrbitLoginTest {
   }
 
   @Test
+  fun `a rejected authorization code exchange after the browser login fails`() = runTest {
+    server.dispatcher = proxyBrowserDispatcher(codeExchange = MockResponse(code = 400))
+
+    assertEquals(ProxyLoginResult.Failed, serverLogin().completeBrowserProxyLogin())
+  }
+
+  @Test
+  fun `a rejected proxy federation after the browser login fails`() = runTest {
+    server.dispatcher =
+      proxyBrowserDispatcher(
+        codeExchange =
+          MockResponse(
+            code = 200,
+            body = """{"access_token":"subject-token","expires_in":3600}""",
+          ),
+        federation = MockResponse(code = 403),
+      )
+
+    assertEquals(ProxyLoginResult.Failed, serverLogin().completeBrowserProxyLogin())
+  }
+
+  @Test
+  fun `a proxy that declines access after the browser login fails`() = runTest {
+    server.dispatcher =
+      proxyBrowserDispatcher(
+        codeExchange =
+          MockResponse(
+            code = 200,
+            body = """{"access_token":"subject-token","expires_in":3600}""",
+          ),
+        federation = MockResponse(code = 200, body = """{"access_token":"proxy-token"}"""),
+        authorized = MockResponse(code = 401),
+      )
+
+    assertEquals(ProxyLoginResult.Failed, serverLogin().completeBrowserProxyLogin())
+  }
+
+  @Test
   fun `an expired Authentik proxy token is refreshed before an authenticated request`() = runTest {
     val tokenEndpoint = server.url("/application/o/token/").toString()
     server.dispatcher =
@@ -509,6 +547,52 @@ class BookOrbitLoginTest {
     assertEquals("aud_123", chapterId.bookOrbitTrackRef?.assetId)
     assertEquals(99L, chapterId.bookOrbitTrackRef?.fileId)
     assertEquals(null, BookId("bookorbit://book/inst-1/not-a-number").bookOrbitRef)
+  }
+
+  private fun proxyBrowserDispatcher(
+    codeExchange: MockResponse = MockResponse(code = 500),
+    federation: MockResponse = MockResponse(code = 500),
+    authorized: MockResponse = MockResponse(code = 404),
+  ): Dispatcher =
+    object : Dispatcher() {
+      override fun dispatch(request: RecordedRequest): MockResponse {
+        val path = request.url.encodedPath
+        return when {
+          path == "/status" && request.headers["Authorization"] == null ->
+            MockResponse(
+              code = 302,
+              headers =
+                Headers.headersOf(
+                  "Location",
+                  server.url("/outpost.goauthentik.io/start").toString(),
+                ),
+            )
+          path == "/outpost.goauthentik.io/start" ->
+            MockResponse(
+              code = 302,
+              headers =
+                Headers.headersOf(
+                  "Location",
+                  server.url("/application/o/authorize/?client_id=proxy-client").toString(),
+                ),
+            )
+          path.startsWith("/application/o/token") &&
+            request.body!!.utf8().contains("grant_type=client_credentials") -> federation
+          path.startsWith("/application/o/token") -> codeExchange
+          else -> authorized
+        }
+      }
+    }
+
+  private suspend fun AudiobookshelfLogin.completeBrowserProxyLogin(): ProxyLoginResult {
+    val challenge =
+      assertIs<FindServerResult.ProxyAuthRequired>(findServer(server.url("/").toString()))
+    val start =
+      assertIs<BrowserLoginStartResult.OpenBrowser>(
+        startProxyBrowserLogin(challenge.challenge, "voice-client"),
+      )
+    val state = start.url.toHttpUrl().queryParameter("state")!!
+    return completeProxyBrowserLogin("bookorbit://oauth2-callback?code=code-1&state=$state")
   }
 
   private fun nextRequest(): RecordedRequest =
