@@ -60,6 +60,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import voice.core.audiobookshelf.ServerKind
 import voice.core.strings.R as StringsR
 import voice.core.ui.AttentionBadge
 import voice.core.ui.CheckBadge
@@ -73,6 +74,7 @@ internal fun LibrarySection(
   foldersWithoutAccess: Boolean,
   audiobookshelfServer: String?,
   showAudiobookshelf: Boolean,
+  serverKind: ServerKind?,
   useGrid: Boolean,
   onFoldersClick: () -> Unit,
   onAudiobookshelfClick: () -> Unit,
@@ -112,7 +114,7 @@ internal fun LibrarySection(
       summary = { FolderNames(folderNames) },
     )
     if (showAudiobookshelf) {
-      AudiobookshelfRow(audiobookshelfServer, onAudiobookshelfClick)
+      AudiobookshelfRow(audiobookshelfServer, serverKind, onAudiobookshelfClick)
     }
     Spacer(Modifier.height(12.dp))
     Row(
@@ -363,10 +365,18 @@ private fun DrawScope.drawMiniList(
 @Composable
 private fun AudiobookshelfRow(
   server: String?,
+  serverKind: ServerKind?,
   onClick: () -> Unit,
 ) {
   IslandRow(
-    title = stringResource(StringsR.string.audiobookshelf_title),
+    title =
+      stringResource(
+        when (serverKind) {
+          ServerKind.Audiobookshelf -> StringsR.string.audiobookshelf_title
+          ServerKind.BookOrbit -> StringsR.string.bookorbit_title
+          null -> StringsR.string.server_products_title
+        },
+      ),
     onClick = onClick,
     leading = {
       ShapedIcon(
@@ -399,6 +409,7 @@ private fun LibrarySectionFoldersWithoutAccessPreview() {
       foldersWithoutAccess = true,
       audiobookshelfServer = null,
       showAudiobookshelf = false,
+      serverKind = null,
       useGrid = false,
       onFoldersClick = {},
       onAudiobookshelfClick = {},

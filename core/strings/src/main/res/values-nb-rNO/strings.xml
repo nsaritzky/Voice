@@ -12,15 +12,15 @@
     <string name="audiobookshelf.login.address.action">Fortsett</string>
     <string name="audiobookshelf.login.address.label">Serveradresse</string>
     <string name="audiobookshelf.login.address.subtitle">Lytt til bøkene på din egen server. Voice holder lytteposisjonen din lik på alle enhetene dine.</string>
-    <string name="audiobookshelf.login.address.title">Koble til Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Koble til serveren din</string>
     <string name="audiobookshelf.login.credentials.action">Logg på</string>
-    <string name="audiobookshelf.login.credentials.no_password">Denne serveren tillater bare enkel pålogging (SSO), og det kan ikke Voice ennå. Be den som driver serveren, om å slå på pålogging med passord.</string>
+    <string name="audiobookshelf.login.credentials.no_password">Pålogging med passord er slått av på denne serveren. Be den som driver serveren, om å slå det på.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Bruk kontoen din på %s.</string>
     <string name="audiobookshelf.login.credentials.title">Logg på</string>
     <string name="audiobookshelf.login.error.certificate">Telefonen din stoler ikke på sertifikatet til denne serveren.</string>
     <string name="audiobookshelf.login.error.credentials">Brukernavnet eller passordet er feil.</string>
     <string name="audiobookshelf.login.error.failed">Påloggingen fungerte ikke. Prøv igjen.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice når ingen Audiobookshelf-server der. Er du på riktig nettverk?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice når ingen Audiobookshelf- eller BookOrbit-server der. Er du på riktig nettverk?</string>
     <string name="audiobookshelf.login.error.not_set_up">Denne serveren er ikke satt opp ennå. Fullfør oppsettet i nettappen først.</string>
     <string name="audiobookshelf.login.error.other_account">Det er en annen konto. Logg av først for å bytte konto.</string>
     <string name="audiobookshelf.login.error.too_old">Voice krever Audiobookshelf 2.26 eller nyere. Denne serveren kjører %s.</string>
@@ -37,9 +37,17 @@
         <item quantity="one">%1$s · %2$d bok</item>
         <item quantity="other">%1$s · %2$d bøker</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Logg på med %s</string>
     <string name="audiobookshelf.login.password">Passord</string>
     <string name="audiobookshelf.login.password.hide">Skjul passord</string>
     <string name="audiobookshelf.login.password.show">Vis passord</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Logg på med nettleser</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Nettleser</string>
+    <string name="audiobookshelf.login.proxy.client_id">Klient-ID</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Åpne i nettleser</string>
+    <string name="audiobookshelf.login.proxy.password_mode">App-passord</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s ber deg logge på først.</string>
+    <string name="audiobookshelf.login.proxy.title">Logg på proxy</string>
     <string name="audiobookshelf.login.username">Brukernavn</string>
     <string name="audiobookshelf.settings.downloads">Nedlastinger</string>
     <string name="audiobookshelf.settings.downloads.none">Ingen bøker lastet ned ennå</string>
@@ -150,7 +158,7 @@
         <item quantity="one">%d sekund</item>
         <item quantity="other">%d sekunder</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Koble til Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Koble til en server</string>
     <string name="folder.add.action.file">Legg til en enkelt fil i stedet</string>
     <string name="folder.add.action.folder">Velg en mappe</string>
     <string name="folder.add.help.answer.no_files">Ingen lydbøker ennå</string>

@@ -147,30 +147,9 @@ internal class LibrarySync(
       known.forEach { book ->
         book.existing!!.metadata.cover?.delete()
         // the books point at the new files right away, their bookmarks have to follow
-        moveBookmarks(book.existing, book.previousChapters, book.chapters)
+        moveBookmarks(bookmarkRepo, book.existing, book.previousChapters, book.chapters)
       }
     }
-  }
-
-  // bookmarks point into a file, and the server can replace the files of a book while the places in
-  // it stay
-  private suspend fun moveBookmarks(
-    existing: BookContent,
-    previousChapters: List<Chapter>,
-    chapters: List<Chapter>,
-  ) {
-    val chapterIds = chapters.map { it.id }.toSet()
-    bookmarkRepo
-      .bookmarks(existing)
-      .filter { it.chapterId !in chapterIds }
-      .forEach { bookmark ->
-        val positionInBook =
-          previousChapters.positionInBook(bookmark.chapterId, bookmark.time) ?: return@forEach
-        val position = chapters.positionAt(positionInBook)
-        bookmarkRepo.addBookmark(
-          bookmark.copy(chapterId = position.chapterId, time = position.positionInChapter),
-        )
-      }
   }
 }
 

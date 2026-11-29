@@ -12,15 +12,15 @@
     <string name="audiobookshelf.login.address.action">Jatka</string>
     <string name="audiobookshelf.login.address.label">Palvelimen osoite</string>
     <string name="audiobookshelf.login.address.subtitle">Kuuntele kirjoja omalta palvelimeltasi. Voice pitää kuuntelukohtasi samana kaikilla laitteillasi.</string>
-    <string name="audiobookshelf.login.address.title">Yhdistä Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Yhdistä oma palvelimesi</string>
     <string name="audiobookshelf.login.credentials.action">Kirjaudu sisään</string>
-    <string name="audiobookshelf.login.credentials.no_password">Tämä palvelin sallii vain kertakirjautumisen, jota Voice ei vielä osaa. Pyydä palvelimen ylläpitäjää ottamaan käyttöön kirjautuminen salasanalla.</string>
+    <string name="audiobookshelf.login.credentials.no_password">Salasanalla kirjautuminen on poissa käytöstä tällä palvelimella. Pyydä palvelimen ylläpitäjää ottamaan se käyttöön.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Käytä tiliäsi palvelimella %s.</string>
     <string name="audiobookshelf.login.credentials.title">Kirjaudu sisään</string>
     <string name="audiobookshelf.login.error.certificate">Puhelimesi ei luota tämän palvelimen varmenteeseen.</string>
     <string name="audiobookshelf.login.error.credentials">Käyttäjänimi tai salasana on väärin.</string>
     <string name="audiobookshelf.login.error.failed">Kirjautuminen ei onnistunut. Yritä uudelleen.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice ei tavoita Audiobookshelf-palvelinta tästä osoitteesta. Oletko oikeassa verkossa?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice ei tavoita Audiobookshelf- tai BookOrbit-palvelinta tästä osoitteesta. Oletko oikeassa verkossa?</string>
     <string name="audiobookshelf.login.error.not_set_up">Tätä palvelinta ei ole vielä määritetty. Tee käyttöönotto ensin loppuun sen verkkosovelluksessa.</string>
     <string name="audiobookshelf.login.error.other_account">Tämä on eri tili. Jos haluat vaihtaa tiliä, kirjaudu ensin ulos.</string>
     <string name="audiobookshelf.login.error.too_old">Voice tarvitsee Audiobookshelfin version 2.26 tai uudemman. Tämän palvelimen versio on %s.</string>
@@ -37,9 +37,17 @@
         <item quantity="one">%1$s · %2$d kirja</item>
         <item quantity="other">%1$s · %2$d kirjaa</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Kirjaudu sisään: %s</string>
     <string name="audiobookshelf.login.password">Salasana</string>
     <string name="audiobookshelf.login.password.hide">Piilota salasana</string>
     <string name="audiobookshelf.login.password.show">Näytä salasana</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Kirjaudu sisään selaimessa</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Selain</string>
+    <string name="audiobookshelf.login.proxy.client_id">Asiakastunnus</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Avaa selaimessa</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Sovelluksen salasana</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s pyytää sinua kirjautumaan ensin.</string>
+    <string name="audiobookshelf.login.proxy.title">Kirjaudu välityspalvelimeen</string>
     <string name="audiobookshelf.login.username">Käyttäjänimi</string>
     <string name="audiobookshelf.settings.downloads">Lataukset</string>
     <string name="audiobookshelf.settings.downloads.none">Ei vielä ladattuja kirjoja</string>
@@ -150,7 +158,7 @@
         <item quantity="one">%d sekunti</item>
         <item quantity="other">%d sekuntia</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Yhdistä Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Yhdistä palvelin</string>
     <string name="folder.add.action.file">Lisää sen sijaan yksittäinen tiedosto</string>
     <string name="folder.add.action.folder">Valitse kansio</string>
     <string name="folder.add.help.answer.no_files">Ei vielä äänikirjoja</string>

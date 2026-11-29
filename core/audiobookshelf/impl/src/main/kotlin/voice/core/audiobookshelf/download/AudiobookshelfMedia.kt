@@ -19,7 +19,10 @@ import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.account.AccountStore
+import voice.core.audiobookshelf.account.instanceKey
+import voice.core.audiobookshelf.bookOrbitTrackRef
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.trackRef
 import voice.core.playback.di.RemoteMediaDataSource
@@ -51,11 +54,27 @@ internal class AudiobookshelfMedia(
     ResolvingDataSource.Factory(
       OkHttpDataSource.Factory(http.authenticatedClient),
     ) { dataSpec ->
-      val track = trackRef(dataSpec.uri.toString()) ?: return@Factory dataSpec
+      val uri = dataSpec.uri.toString()
+      val track = trackRef(uri)
+      val bookOrbitTrack = if (track == null) bookOrbitTrackRef(uri) else null
+      if (track == null && bookOrbitTrack == null) return@Factory dataSpec
       val account =
-        runBlocking { accountStore.data.first() }
-          ?: throw IOException("Not signed in to Audiobookshelf")
-      dataSpec.withUri("${account.serverUrl}api/items/${track.itemId}/file/${track.ino}".toUri())
+        runBlocking { accountStore.data.first() } ?: throw IOException("Not signed in to a server")
+      if (track != null) {
+        if (account.kind != ServerKind.Audiobookshelf) {
+          throw IOException("The book is on another server")
+        }
+        dataSpec.withUri("${account.serverUrl}api/items/${track.itemId}/file/${track.ino}".toUri())
+      } else {
+        val bookOrbit = bookOrbitTrack!!
+        if (account.kind != ServerKind.BookOrbit || account.instanceKey != bookOrbit.instanceKey) {
+          throw IOException("The book is on another server")
+        }
+        dataSpec.withUri(
+          "${account.serverUrl}api/v1/audiobooks/${bookOrbit.bookId}/assets/${bookOrbit.assetId}/content"
+            .toUri(),
+        )
+      }
     }
 
   /**

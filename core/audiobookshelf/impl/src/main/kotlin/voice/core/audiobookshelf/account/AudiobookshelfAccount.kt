@@ -9,15 +9,19 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import retrofit2.HttpException
 import voice.core.analytics.api.Analytics
 import voice.core.audiobookshelf.AudiobookshelfConnection
 import voice.core.audiobookshelf.LibrariesPreview
 import voice.core.audiobookshelf.ServerAccount
+import voice.core.audiobookshelf.ServerKind
+import voice.core.audiobookshelf.api.BookOrbitRefreshRequest
 import voice.core.audiobookshelf.download.AudiobookshelfDownloads
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.login.LibrariesPreviews
 import voice.core.audiobookshelf.login.serverName
 import voice.core.audiobookshelf.sync.AudiobookshelfSync
+import voice.core.audiobookshelf.sync.BookOrbitProgressSync
 import voice.core.audiobookshelf.sync.ProgressSync
 import voice.core.data.isRemote
 import voice.core.data.repo.BookContentRepo
@@ -34,6 +38,9 @@ internal constructor(
   private val previews: LibrariesPreviews,
   private val sync: AudiobookshelfSync,
   private val progressSync: ProgressSync,
+  private val bookOrbitProgressSync: BookOrbitProgressSync,
+  private val bookOrbitBooksStore: BookOrbitBooksStore,
+  private val syncedBookmarksStore: SyncedBookmarksStore,
   private val downloads: AudiobookshelfDownloads,
   private val contentRepo: BookContentRepo,
   private val currentBookStore: CurrentBookStore,
@@ -64,6 +71,7 @@ internal constructor(
     // without the account no sync starts anymore, and the one that may still run would bring the
     // books back
     accountStore.updateData { null }
+    http.clearSessionCookies()
     sync.cancel()
     if (currentBookStore.data.first()?.isRemote == true) {
       playerController.pause()
@@ -73,11 +81,23 @@ internal constructor(
     val remoteBooks = contentRepo.all().filter { it.id.isRemote }
     remoteBooks.forEach { contentRepo.put(it.copy(isActive = false)) }
     progressSync.forget(remoteBooks.map { it.id }.toSet())
+    bookOrbitProgressSync.forget(remoteBooks.map { it.id }.toSet())
+    bookOrbitBooksStore.updateData { emptyMap() }
+    syncedBookmarksStore.updateData { emptyMap() }
     sync.onSignedOut()
     // last, as a server that can't be reached takes a while to answer
     try {
-      @Suppress("RETURN_VALUE_NOT_USED") http.api(account.serverUrl).logout(account.refreshToken)
-    } catch (_: IOException) {}
+      when (account.kind) {
+        ServerKind.Audiobookshelf ->
+          @Suppress("RETURN_VALUE_NOT_USED")
+          http.api(account.serverUrl, account.proxyAuth).logout(account.refreshToken)
+        ServerKind.BookOrbit ->
+          @Suppress("RETURN_VALUE_NOT_USED")
+          http
+            .bookOrbitApi(account.serverUrl, account.proxyAuth)
+            .logout(BookOrbitRefreshRequest(account.refreshToken))
+      }
+    } catch (_: IOException) {} catch (_: HttpException) {}
   }
 }
 
@@ -87,4 +107,5 @@ private fun Account.toConnection() =
     username = username,
     libraryIds = libraryIds,
     needsLogin = needsLogin,
+    kind = kind,
   )

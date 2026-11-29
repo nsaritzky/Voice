@@ -12,15 +12,15 @@
     <string name="audiobookshelf.login.address.action">ادامه</string>
     <string name="audiobookshelf.login.address.label">نشانی سرور</string>
     <string name="audiobookshelf.login.address.subtitle">به کتاب‌های سرور خودتان گوش دهید. Voice جای شما را با دستگاه‌های دیگرتان هماهنگ نگه می‌دارد.</string>
-    <string name="audiobookshelf.login.address.title">اتصال به Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">اتصال به سرور خودتان</string>
     <string name="audiobookshelf.login.credentials.action">ورود</string>
-    <string name="audiobookshelf.login.credentials.no_password">این سرور فقط ورود یکپارچه (SSO) را می‌پذیرد که Voice هنوز از آن پشتیبانی نمی‌کند. از مدیر سرور بخواهید ورود با رمز عبور را فعال کند.</string>
+    <string name="audiobookshelf.login.credentials.no_password">ورود با رمز عبور در این سرور غیرفعال است. از مدیر سرور بخواهید آن را فعال کند.</string>
     <string name="audiobookshelf.login.credentials.subtitle">با حساب خود در %s وارد شوید.</string>
     <string name="audiobookshelf.login.credentials.title">ورود</string>
     <string name="audiobookshelf.login.error.certificate">گوشی شما به گواهی این سرور اعتماد ندارد.</string>
     <string name="audiobookshelf.login.error.credentials">نام کاربری یا رمز عبور درست نیست.</string>
     <string name="audiobookshelf.login.error.failed">ورود انجام نشد. دوباره امتحان کنید.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice نمی‌تواند در این نشانی سرور Audiobookshelf را پیدا کند. به شبکهٔ درست وصل هستید؟</string>
+    <string name="audiobookshelf.login.error.not_found">Voice نمی‌تواند در این نشانی سرور Audiobookshelf یا BookOrbit را پیدا کند. به شبکهٔ درست وصل هستید؟</string>
     <string name="audiobookshelf.login.error.not_set_up">این سرور هنوز راه‌اندازی نشده است. اول راه‌اندازی را در نسخهٔ وب آن تمام کنید.</string>
     <string name="audiobookshelf.login.error.other_account">این حساب دیگری است. برای تغییر حساب، اول از حساب خارج شوید.</string>
     <string name="audiobookshelf.login.error.too_old">Voice به Audiobookshelf نسخهٔ 2.26 یا جدیدتر نیاز دارد. نسخهٔ این سرور %s است.</string>
@@ -37,9 +37,17 @@
         <item quantity="one">%1$s · %2$d کتاب</item>
         <item quantity="other">%1$s · %2$d کتاب</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">ورود با %s</string>
     <string name="audiobookshelf.login.password">رمز عبور</string>
     <string name="audiobookshelf.login.password.hide">پنهان کردن رمز عبور</string>
     <string name="audiobookshelf.login.password.show">نمایش رمز عبور</string>
+    <string name="audiobookshelf.login.proxy.browser_action">ورود با مرورگر</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">مرورگر</string>
+    <string name="audiobookshelf.login.proxy.client_id">شناسهٔ کلاینت</string>
+    <string name="audiobookshelf.login.proxy.open_browser">باز کردن در مرورگر</string>
+    <string name="audiobookshelf.login.proxy.password_mode">رمز عبور برنامه</string>
+    <string name="audiobookshelf.login.proxy.subtitle">ابتدا باید در %s وارد شوید.</string>
+    <string name="audiobookshelf.login.proxy.title">ورود به پروکسی</string>
     <string name="audiobookshelf.login.username">نام کاربری</string>
     <string name="audiobookshelf.settings.downloads">دانلودها</string>
     <string name="audiobookshelf.settings.downloads.none">هنوز هیچ کتابی دانلود نشده</string>
@@ -150,7 +158,7 @@
         <item quantity="one">%d ثانیه</item>
         <item quantity="other">%d ثانیه</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">اتصال به Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">اتصال به سرور</string>
     <string name="folder.add.action.file">افزودن یک فایل به‌جای پوشه</string>
     <string name="folder.add.action.folder">انتخاب پوشه</string>
     <string name="folder.add.help.answer.no_files">هنوز کتاب صوتی ندارم</string>

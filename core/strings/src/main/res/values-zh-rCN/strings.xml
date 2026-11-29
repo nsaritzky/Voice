@@ -11,15 +11,15 @@
     <string name="audiobookshelf.login.address.action">继续</string>
     <string name="audiobookshelf.login.address.label">服务器地址</string>
     <string name="audiobookshelf.login.address.subtitle">收听您自己服务器上的书。Voice 会在您的各台设备间同步收听位置。</string>
-    <string name="audiobookshelf.login.address.title">连接 Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">连接您的服务器</string>
     <string name="audiobookshelf.login.credentials.action">登录</string>
-    <string name="audiobookshelf.login.credentials.no_password">此服务器仅允许单点登录，而 Voice 暂不支持这种方式。请联系服务器管理员开启密码登录。</string>
+    <string name="audiobookshelf.login.credentials.no_password">此服务器已关闭密码登录。请联系服务器管理员开启密码登录。</string>
     <string name="audiobookshelf.login.credentials.subtitle">请使用您在 %s 上的账号。</string>
     <string name="audiobookshelf.login.credentials.title">登录</string>
     <string name="audiobookshelf.login.error.certificate">您的手机不信任此服务器的证书。</string>
     <string name="audiobookshelf.login.error.credentials">用户名或密码不正确。</string>
     <string name="audiobookshelf.login.error.failed">登录失败，请重试。</string>
-    <string name="audiobookshelf.login.error.not_found">Voice 无法在该地址连接到 Audiobookshelf 服务器。您连接的网络正确吗？</string>
+    <string name="audiobookshelf.login.error.not_found">Voice 无法在该地址连接到 Audiobookshelf 或 BookOrbit 服务器。您连接的网络正确吗？</string>
     <string name="audiobookshelf.login.error.not_set_up">此服务器尚未完成设置。请先在其网页版中完成设置。</string>
     <string name="audiobookshelf.login.error.other_account">这是另一个账号。如需切换账号，请先退出登录。</string>
     <string name="audiobookshelf.login.error.too_old">Voice 需要 Audiobookshelf 2.26 或更高版本。此服务器的版本是 %s。</string>
@@ -34,9 +34,17 @@
     <plurals name="audiobookshelf.login.library_chip">
         <item quantity="other">%1$s · %2$d 本书</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">使用 %s 登录</string>
     <string name="audiobookshelf.login.password">密码</string>
     <string name="audiobookshelf.login.password.hide">隐藏密码</string>
     <string name="audiobookshelf.login.password.show">显示密码</string>
+    <string name="audiobookshelf.login.proxy.browser_action">使用浏览器登录</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">浏览器</string>
+    <string name="audiobookshelf.login.proxy.client_id">客户端 ID</string>
+    <string name="audiobookshelf.login.proxy.open_browser">在浏览器中打开</string>
+    <string name="audiobookshelf.login.proxy.password_mode">应用密码</string>
+    <string name="audiobookshelf.login.proxy.subtitle">请先登录 %s。</string>
+    <string name="audiobookshelf.login.proxy.title">登录代理</string>
     <string name="audiobookshelf.login.username">用户名</string>
     <string name="audiobookshelf.settings.downloads">下载</string>
     <string name="audiobookshelf.settings.downloads.none">还没有下载任何书</string>
@@ -145,7 +153,7 @@
     <plurals name="duration.seconds">
         <item quantity="other">%d 秒</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">连接 Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">连接服务器</string>
     <string name="folder.add.action.file">改为添加单个文件</string>
     <string name="folder.add.action.folder">选择文件夹</string>
     <string name="folder.add.help.answer.no_files">还没有有声书</string>

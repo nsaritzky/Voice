@@ -13,15 +13,15 @@
     <string name="audiobookshelf.login.address.action">Continuar</string>
     <string name="audiobookshelf.login.address.label">Endereço do servidor</string>
     <string name="audiobookshelf.login.address.subtitle">Ouça os livros do seu próprio servidor. O Voice mantém seu progresso sincronizado com seus outros dispositivos.</string>
-    <string name="audiobookshelf.login.address.title">Conectar ao Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Conectar ao seu servidor</string>
     <string name="audiobookshelf.login.credentials.action">Entrar</string>
-    <string name="audiobookshelf.login.credentials.no_password">Este servidor só permite login único (SSO), e o Voice ainda não tem suporte para isso. Peça a quem administra o servidor para ativar o login com senha.</string>
+    <string name="audiobookshelf.login.credentials.no_password">O login com senha está desativado neste servidor. Peça a quem administra o servidor para ativá-lo.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Use sua conta em %s.</string>
     <string name="audiobookshelf.login.credentials.title">Entrar</string>
     <string name="audiobookshelf.login.error.certificate">Seu celular não confia no certificado deste servidor.</string>
     <string name="audiobookshelf.login.error.credentials">Nome de usuário ou senha incorretos.</string>
     <string name="audiobookshelf.login.error.failed">Não foi possível entrar. Tente novamente.</string>
-    <string name="audiobookshelf.login.error.not_found">O Voice não encontra um servidor Audiobookshelf nesse endereço. Você está na rede certa?</string>
+    <string name="audiobookshelf.login.error.not_found">O Voice não encontra um servidor Audiobookshelf ou BookOrbit nesse endereço. Você está na rede certa?</string>
     <string name="audiobookshelf.login.error.not_set_up">Este servidor ainda não foi configurado. Conclua primeiro a configuração no app web dele.</string>
     <string name="audiobookshelf.login.error.other_account">Essa é outra conta. Para trocar de conta, saia primeiro.</string>
     <string name="audiobookshelf.login.error.too_old">O Voice precisa do Audiobookshelf 2.26 ou mais recente. Este servidor usa a versão %s.</string>
@@ -40,9 +40,17 @@
         <item quantity="many">%1$s · %2$d livros</item>
         <item quantity="other">%1$s · %2$d livros</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Entrar com %s</string>
     <string name="audiobookshelf.login.password">Senha</string>
     <string name="audiobookshelf.login.password.hide">Ocultar senha</string>
     <string name="audiobookshelf.login.password.show">Mostrar senha</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Entrar com o navegador</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Navegador</string>
+    <string name="audiobookshelf.login.proxy.client_id">ID do cliente</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Abrir no navegador</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Senha do app</string>
+    <string name="audiobookshelf.login.proxy.subtitle">O %s pede que você entre primeiro.</string>
+    <string name="audiobookshelf.login.proxy.title">Entrar no proxy</string>
     <string name="audiobookshelf.login.username">Nome de usuário</string>
     <string name="audiobookshelf.settings.downloads">Downloads</string>
     <string name="audiobookshelf.settings.downloads.none">Nenhum livro baixado ainda</string>
@@ -155,7 +163,7 @@
         <item quantity="many">%d segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Conectar ao Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Conectar a um servidor</string>
     <string name="folder.add.action.file">Adicionar um único arquivo</string>
     <string name="folder.add.action.folder">Escolher uma pasta</string>
     <string name="folder.add.help.answer.no_files">Ainda não tenho nenhum</string>

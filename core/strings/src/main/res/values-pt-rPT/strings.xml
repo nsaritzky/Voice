@@ -13,15 +13,15 @@
     <string name="audiobookshelf.login.address.action">Continuar</string>
     <string name="audiobookshelf.login.address.label">Endereço do servidor</string>
     <string name="audiobookshelf.login.address.subtitle">Ouça os livros do seu próprio servidor. O Voice sincroniza o seu progresso com os seus outros dispositivos.</string>
-    <string name="audiobookshelf.login.address.title">Ligar ao Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Ligar ao seu servidor</string>
     <string name="audiobookshelf.login.credentials.action">Iniciar sessão</string>
-    <string name="audiobookshelf.login.credentials.no_password">Este servidor só permite o início de sessão único (SSO), que o Voice ainda não suporta. Peça a quem o gere para ativar o início de sessão com palavra-passe.</string>
+    <string name="audiobookshelf.login.credentials.no_password">O início de sessão com palavra-passe está desativado neste servidor. Peça a quem o gere para o ativar.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Utilize a sua conta em %s.</string>
     <string name="audiobookshelf.login.credentials.title">Iniciar sessão</string>
     <string name="audiobookshelf.login.error.certificate">O seu telemóvel não confia no certificado deste servidor.</string>
     <string name="audiobookshelf.login.error.credentials">O nome de utilizador ou a palavra-passe não estão corretos.</string>
     <string name="audiobookshelf.login.error.failed">Não foi possível iniciar sessão. Tente novamente.</string>
-    <string name="audiobookshelf.login.error.not_found">O Voice não encontra nenhum servidor Audiobookshelf nesse endereço. Está na rede certa?</string>
+    <string name="audiobookshelf.login.error.not_found">O Voice não encontra nenhum servidor Audiobookshelf ou BookOrbit nesse endereço. Está na rede certa?</string>
     <string name="audiobookshelf.login.error.not_set_up">Este servidor ainda não está configurado. Conclua primeiro a configuração na respetiva aplicação web.</string>
     <string name="audiobookshelf.login.error.other_account">Esta é outra conta. Para mudar de conta, termine primeiro a sessão.</string>
     <string name="audiobookshelf.login.error.too_old">O Voice precisa do Audiobookshelf 2.26 ou mais recente. Este servidor tem a versão %s.</string>
@@ -40,9 +40,17 @@
         <item quantity="many">%1$s · %2$d livros</item>
         <item quantity="other">%1$s · %2$d livros</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Iniciar sessão com %s</string>
     <string name="audiobookshelf.login.password">Palavra-passe</string>
     <string name="audiobookshelf.login.password.hide">Ocultar palavra-passe</string>
     <string name="audiobookshelf.login.password.show">Mostrar palavra-passe</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Iniciar sessão com o navegador</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Navegador</string>
+    <string name="audiobookshelf.login.proxy.client_id">ID do cliente</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Abrir no navegador</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Palavra-passe da aplicação</string>
+    <string name="audiobookshelf.login.proxy.subtitle">O %s pede que inicie sessão primeiro.</string>
+    <string name="audiobookshelf.login.proxy.title">Iniciar sessão no proxy</string>
     <string name="audiobookshelf.login.username">Nome de utilizador</string>
     <string name="audiobookshelf.settings.downloads">Transferências</string>
     <string name="audiobookshelf.settings.downloads.none">Ainda sem livros transferidos</string>
@@ -155,7 +163,7 @@
         <item quantity="many">%d segundos</item>
         <item quantity="other">%d segundos</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Ligar ao Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Ligar a um servidor</string>
     <string name="folder.add.action.file">Adicionar um único ficheiro</string>
     <string name="folder.add.action.folder">Escolher uma pasta</string>
     <string name="folder.add.help.answer.no_files">Ainda não tenho nenhum</string>

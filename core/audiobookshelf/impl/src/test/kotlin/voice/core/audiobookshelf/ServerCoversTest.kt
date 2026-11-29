@@ -24,12 +24,14 @@ import kotlinx.coroutines.withContext
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import okhttp3.Headers.Companion.headersOf
+import okhttp3.OkHttpClient
 import okio.Path.Companion.toOkioPath
 import org.junit.After
 import org.junit.Before
 import org.junit.runner.RunWith
 import voice.core.audiobookshelf.account.Account
 import voice.core.audiobookshelf.account.AccountStore
+import voice.core.audiobookshelf.http.AudiobookshelfHttp
 
 @RunWith(AndroidJUnit4::class)
 class ServerCoversTest {
@@ -53,7 +55,8 @@ class ServerCoversTest {
         libraryIds = listOf("library"),
         serverVersion = "2.37.1",
       )
-    covers = ServerCovers(AccountStore(MemoryDataStore<Account?>(account)))
+    val accountStore = AccountStore(MemoryDataStore<Account?>(account))
+    covers = ServerCovers(accountStore, AudiobookshelfHttp(accountStore, OkHttpClient()))
     imageLoader =
       ImageLoader.Builder(context)
         .components {
@@ -122,6 +125,54 @@ class ServerCoversTest {
     assertFailsWith<IOException> { withContext(Dispatchers.IO) { fetcher.fetch() } }
 
     assertNull(imageLoader.diskCache!!.openSnapshot("abs://item/item/cover?ts=2000"))
+  }
+
+  @Test
+  fun `a BookOrbit cover loads with the access token and stays in the cache`() = runTest {
+    val bookOrbitAccount =
+      Account(
+        kind = ServerKind.BookOrbit,
+        instanceId = "inst-1",
+        serverUrl = server.url("/").toString(),
+        userId = "inst-1:7",
+        username = "paul",
+        accessToken = "bo-token",
+        refreshToken = "bo-refresh",
+        libraryIds = listOf("1"),
+        serverVersion = "1",
+      )
+    val store = AccountStore(MemoryDataStore<Account?>(bookOrbitAccount))
+    val bookOrbitCovers = ServerCovers(store, AudiobookshelfHttp(store, OkHttpClient()))
+    val loader =
+      ImageLoader.Builder(context)
+        .components {
+          add(bookOrbitCovers)
+          add(OkHttpNetworkFetcherFactory())
+        }
+        .diskCache { DiskCache.Builder().directory(cacheDir.toOkioPath()).build() }
+        .build()
+    server.enqueue(cover())
+    val uri = "bookorbit://book/inst-1/42/cover?ts=5000"
+
+    val fetcher = bookOrbitCovers.create(uri.toUri(), Options(context), loader)!!
+    val first = withContext(Dispatchers.IO) { fetcher.fetch() } as SourceFetchResult
+    first.source.close()
+
+    assertEquals(DataSource.NETWORK, first.dataSource)
+    val request = server.takeRequest()
+    assertEquals("/api/v1/books/42/cover", request.url.encodedPath)
+    assertEquals("medium=audio&size=display", request.url.encodedQuery)
+    assertEquals("Bearer bo-token", request.headers["Authorization"])
+    assertNotNull(loader.diskCache!!.openSnapshot(uri)).close()
+
+    server.close()
+    val cached =
+      withContext(Dispatchers.IO) {
+        bookOrbitCovers.create(uri.toUri(), Options(context), loader)!!.fetch()
+      }
+        as SourceFetchResult
+    cached.source.close()
+    assertEquals(DataSource.DISK, cached.dataSource)
   }
 
   private fun cover() =

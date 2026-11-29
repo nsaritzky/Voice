@@ -14,6 +14,7 @@ import voice.core.audiobookshelf.api.AudiobookshelfApi
 import voice.core.audiobookshelf.api.BatchGetRequest
 import voice.core.audiobookshelf.api.MediaUpdate
 import voice.core.audiobookshelf.api.MetadataUpdate
+import voice.core.audiobookshelf.bookOrbitRef
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.itemId
 import voice.core.data.BookId
@@ -25,12 +26,14 @@ internal class ServerBookUpdate(
   private val http: AudiobookshelfHttp,
   private val accountStore: AccountStore,
   private val bookRepository: BookRepository,
+  private val bookOrbitBookUpdate: BookOrbitBookUpdate,
 ) {
 
   suspend fun update(
     bookId: BookId,
     edit: ServerBookEdit,
   ): ServerEdit {
+    if (bookId.bookOrbitRef != null) return bookOrbitBookUpdate.update(bookId, edit)
     val itemId = bookId.itemId ?: return ServerEdit.Failed
     val account =
       accountStore.data.first()?.takeUnless { it.needsLogin } ?: return ServerEdit.Failed

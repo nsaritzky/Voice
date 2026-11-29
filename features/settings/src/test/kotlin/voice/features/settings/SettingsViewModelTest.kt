@@ -32,6 +32,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import voice.core.analytics.api.Analytics
 import voice.core.analytics.api.AnalyticsConsentStore
+import voice.core.audiobookshelf.AudiobookshelfConnection
 import voice.core.audiobookshelf.AudiobookshelfFeatureFlag
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.common.AppInfoProvider
@@ -94,10 +95,10 @@ class SettingsViewModelTest {
     }
   private val kioskModeFeatureFlag = MemoryFeatureFlag(false)
   private val audiobookshelfFeatureFlag = MemoryFeatureFlag(false)
-  private val serverName = MutableStateFlow<String?>(null)
+  private val serverConnection = MutableStateFlow<AudiobookshelfConnection?>(null)
   private val serverAccount =
     mockk<ServerAccount>(relaxUnitFun = true) {
-      every { serverName } returns this@SettingsViewModelTest.serverName
+      every { connection } returns this@SettingsViewModelTest.serverConnection
     }
   private val supporterStatusStore = MemoryDataStore(SupporterStatus())
   private val analytics = mockk<Analytics>(relaxUnitFun = true)
@@ -304,7 +305,13 @@ class SettingsViewModelTest {
 
   @Test
   fun `a connected server stays in the settings while the feature is off`() = scope.runTest {
-    serverName.value = "audiobooks.example.com"
+    serverConnection.value =
+      AudiobookshelfConnection(
+        serverName = "audiobooks.example.com",
+        username = "paul",
+        libraryIds = emptyList(),
+        needsLogin = false,
+      )
 
     backgroundScope
       .launchMolecule(RecompositionMode.Immediate) {

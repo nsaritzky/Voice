@@ -21,6 +21,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -56,6 +57,7 @@ import dev.zacsweers.metro.BindingContainer
 import dev.zacsweers.metro.ContributesTo
 import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
+import voice.core.audiobookshelf.OidcProvider
 import voice.core.common.rootGraphAs
 import voice.core.strings.R as StringsR
 import voice.core.ui.OnboardingButton
@@ -109,6 +111,14 @@ private fun AudiobookshelfLogin(
     onUsernameChange = viewModel::onUsernameChange,
     onPasswordChange = viewModel::onPasswordChange,
     onLogin = viewModel::onLogin,
+    onOidcLogin = viewModel::onOidcLogin,
+    onProxyModeChange = viewModel::onProxyModeChange,
+    onProxyClientIdChange = viewModel::onProxyClientIdChange,
+    onProxyUsernameChange = viewModel::onProxyUsernameChange,
+    onProxyPasswordChange = viewModel::onProxyPasswordChange,
+    onOpenProxySettings = viewModel::onOpenProxySettings,
+    onProxyBrowserLogin = viewModel::onProxyBrowserLogin,
+    onProxyBasicLogin = viewModel::onProxyBasicLogin,
     onLibraryToggle = viewModel::onLibraryToggle,
     onConnect = viewModel::onConnect,
     onRetryLibraries = viewModel::onRetryLibraries,
@@ -125,6 +135,14 @@ private fun AudiobookshelfLogin(
   onUsernameChange: (String) -> Unit,
   onPasswordChange: (String) -> Unit,
   onLogin: () -> Unit,
+  onOidcLogin: (OidcProvider) -> Unit,
+  onProxyModeChange: (ProxyLoginMode) -> Unit,
+  onProxyClientIdChange: (String) -> Unit,
+  onProxyUsernameChange: (String) -> Unit,
+  onProxyPasswordChange: (String) -> Unit,
+  onOpenProxySettings: () -> Unit,
+  onProxyBrowserLogin: () -> Unit,
+  onProxyBasicLogin: () -> Unit,
   onLibraryToggle: (String) -> Unit,
   onConnect: () -> Unit,
   onRetryLibraries: () -> Unit,
@@ -152,13 +170,60 @@ private fun AudiobookshelfLogin(
           )
         },
       )
-    is AudiobookshelfLoginViewState.Credentials ->
+    is AudiobookshelfLoginViewState.Proxy ->
+      OnboardingScaffold(
+        step = step,
+        onBack = onBack,
+        title = stringResource(StringsR.string.audiobookshelf_login_proxy_title),
+        subtitle =
+          stringResource(StringsR.string.audiobookshelf_login_proxy_subtitle, state.serverName),
+        hero = { clock -> ServerHero(clock = clock, modifier = Modifier.fillMaxSize()) },
+        details = {
+          ProxyDetails(
+            state = state,
+            onProxyModeChange = onProxyModeChange,
+            onProxyClientIdChange = onProxyClientIdChange,
+            onProxyUsernameChange = onProxyUsernameChange,
+            onProxyPasswordChange = onProxyPasswordChange,
+            onProxyBrowserLogin = onProxyBrowserLogin,
+            onProxyBasicLogin = onProxyBasicLogin,
+          )
+        },
+        actions = {
+          when (state.mode) {
+            ProxyLoginMode.Browser ->
+              BusyButton(
+                text = stringResource(StringsR.string.audiobookshelf_login_proxy_browser_action),
+                busy = state.busy,
+                enabled = state.clientId.isNotBlank(),
+                onClick = onProxyBrowserLogin,
+              )
+            ProxyLoginMode.Basic -> {
+              BusyButton(
+                text = stringResource(StringsR.string.audiobookshelf_login_credentials_action),
+                busy = state.busy,
+                enabled = state.username.isNotBlank(),
+                onClick = onProxyBasicLogin,
+              )
+              if (state.userSettingsUrl != null && !state.busy) {
+                OnboardingButton(
+                  text = stringResource(StringsR.string.audiobookshelf_login_proxy_open_browser),
+                  onClick = onOpenProxySettings,
+                  primary = false,
+                )
+              }
+            }
+          }
+        },
+      )
+    is AudiobookshelfLoginViewState.Credentials -> {
+      val canSignIn = state.passwordLogin || state.oidcProviders.isNotEmpty()
       OnboardingScaffold(
         step = step,
         onBack = onBack,
         title = stringResource(StringsR.string.audiobookshelf_login_credentials_title),
         subtitle =
-          if (state.passwordLogin) {
+          if (canSignIn) {
             stringResource(
               StringsR.string.audiobookshelf_login_credentials_subtitle,
               state.serverName,
@@ -170,19 +235,53 @@ private fun AudiobookshelfLogin(
         details = {
           if (state.passwordLogin) {
             CredentialsDetails(state, onUsernameChange, onPasswordChange, onLogin)
-          }
-        },
-        actions = {
-          if (state.passwordLogin) {
-            BusyButton(
-              text = stringResource(StringsR.string.audiobookshelf_login_credentials_action),
-              busy = state.busy,
-              enabled = state.username.isNotBlank(),
-              onClick = onLogin,
+          } else if (state.oidcProviders.isNotEmpty() && state.error != null) {
+            Spacer(Modifier.height(16.dp))
+            Text(
+              modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+              text = state.error.message(),
+              color = MaterialTheme.colorScheme.error,
+              style = MaterialTheme.typography.bodyMedium,
             )
           }
         },
+        actions = {
+          if (state.busy) {
+            Box(
+              modifier = Modifier.fillMaxWidth().height(56.dp),
+              contentAlignment = Alignment.Center,
+            ) {
+              LoadingIndicator(Modifier.size(48.dp))
+            }
+          } else if (state.passwordLogin) {
+            OnboardingButton(
+              text = stringResource(StringsR.string.audiobookshelf_login_credentials_action),
+              onClick = onLogin,
+              enabled = state.username.isNotBlank(),
+              trailingArrow = true,
+            )
+            state.oidcProviders.forEach { provider ->
+              OnboardingButton(
+                text =
+                  stringResource(StringsR.string.audiobookshelf_login_oidc_action, provider.name),
+                onClick = { onOidcLogin(provider) },
+                primary = false,
+              )
+            }
+          } else if (state.oidcProviders.isNotEmpty()) {
+            state.oidcProviders.forEachIndexed { index, provider ->
+              OnboardingButton(
+                text =
+                  stringResource(StringsR.string.audiobookshelf_login_oidc_action, provider.name),
+                onClick = { onOidcLogin(provider) },
+                primary = index == 0,
+                trailingArrow = index == 0,
+              )
+            }
+          }
+        },
       )
+    }
     is AudiobookshelfLoginViewState.Libraries ->
       OnboardingScaffold(
         step = step,
@@ -353,18 +452,7 @@ private fun ColumnScope.CredentialsDetails(
         {
           Text(
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            text =
-              stringResource(
-                when (error) {
-                  CredentialsError.WrongCredentials ->
-                    StringsR.string.audiobookshelf_login_error_credentials
-                  CredentialsError.Unreachable ->
-                    StringsR.string.audiobookshelf_login_error_unreachable
-                  CredentialsError.Failed -> StringsR.string.audiobookshelf_login_error_failed
-                  CredentialsError.OtherAccount ->
-                    StringsR.string.audiobookshelf_login_error_other_account
-                },
-              ),
+            text = error.message(),
           )
         }
       },
@@ -376,6 +464,184 @@ private fun ColumnScope.CredentialsDetails(
       ),
     onKeyboardAction = { onLogin() },
   )
+}
+
+@Composable
+private fun CredentialsError.message(): String =
+  stringResource(
+    when (this) {
+      CredentialsError.WrongCredentials -> StringsR.string.audiobookshelf_login_error_credentials
+      CredentialsError.Unreachable -> StringsR.string.audiobookshelf_login_error_unreachable
+      CredentialsError.Failed -> StringsR.string.audiobookshelf_login_error_failed
+      CredentialsError.OtherAccount -> StringsR.string.audiobookshelf_login_error_other_account
+    },
+  )
+
+@Composable
+private fun ProxyError.message(): String =
+  stringResource(
+    when (this) {
+      ProxyError.WrongCredentials -> StringsR.string.audiobookshelf_login_error_credentials
+      ProxyError.Unreachable -> StringsR.string.audiobookshelf_login_error_unreachable
+      ProxyError.Failed -> StringsR.string.audiobookshelf_login_error_failed
+    },
+  )
+
+@Composable
+private fun ColumnScope.ProxyDetails(
+  state: AudiobookshelfLoginViewState.Proxy,
+  onProxyModeChange: (ProxyLoginMode) -> Unit,
+  onProxyClientIdChange: (String) -> Unit,
+  onProxyUsernameChange: (String) -> Unit,
+  onProxyPasswordChange: (String) -> Unit,
+  onProxyBrowserLogin: () -> Unit,
+  onProxyBasicLogin: () -> Unit,
+) {
+  val focusRequester = remember { FocusRequester() }
+  val passwordFocus = remember { FocusRequester() }
+  LaunchedEffect(Unit) { focusRequester.requestFocus() }
+  var showPassword by rememberSaveable { mutableStateOf(false) }
+  val passwordState = rememberTextFieldState(state.password)
+  LaunchedEffect(passwordState) {
+    snapshotFlow { passwordState.text.toString() }.collect { onProxyPasswordChange(it) }
+  }
+  Spacer(Modifier.height(24.dp))
+  if (state.browserAuthAvailable) {
+    FlowRow(
+      modifier = Modifier.fillMaxWidth(),
+      horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      ProxyLoginMode.entries.forEach { mode ->
+        FilterChip(
+          selected = state.mode == mode,
+          onClick = { onProxyModeChange(mode) },
+          enabled = !state.busy,
+          leadingIcon =
+            if (state.mode == mode) {
+              {
+                Icon(
+                  painterResource(UiR.drawable.ic_check),
+                  contentDescription = null,
+                  modifier = Modifier.size(18.dp),
+                )
+              }
+            } else {
+              null
+            },
+          label = {
+            Text(
+              stringResource(
+                when (mode) {
+                  ProxyLoginMode.Browser -> StringsR.string.audiobookshelf_login_proxy_browser_mode
+                  ProxyLoginMode.Basic -> StringsR.string.audiobookshelf_login_proxy_password_mode
+                },
+              ),
+            )
+          },
+        )
+      }
+    }
+    Spacer(Modifier.height(8.dp))
+  }
+  when (state.mode) {
+    ProxyLoginMode.Browser ->
+      OutlinedTextField(
+        modifier = Modifier.fillMaxWidth().focusRequester(focusRequester),
+        value = state.clientId,
+        onValueChange = onProxyClientIdChange,
+        enabled = !state.busy,
+        singleLine = true,
+        label = { Text(stringResource(StringsR.string.audiobookshelf_login_proxy_client_id)) },
+        isError = state.error != null,
+        supportingText =
+          state.error?.let { error ->
+            {
+              Text(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                text = error.message(),
+              )
+            }
+          },
+        keyboardOptions =
+          KeyboardOptions(
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Go,
+            autoCorrectEnabled = false,
+            capitalization = KeyboardCapitalization.None,
+          ),
+        keyboardActions = KeyboardActions(onGo = { onProxyBrowserLogin() }),
+      )
+    ProxyLoginMode.Basic -> {
+      OutlinedTextField(
+        modifier =
+          Modifier.fillMaxWidth().focusRequester(focusRequester).semantics {
+            contentType = ContentType.Username
+          },
+        value = state.username,
+        onValueChange = onProxyUsernameChange,
+        enabled = !state.busy,
+        singleLine = true,
+        label = { Text(stringResource(StringsR.string.audiobookshelf_login_username)) },
+        isError = state.error != null,
+        keyboardOptions =
+          KeyboardOptions(
+            keyboardType = KeyboardType.Text,
+            imeAction = ImeAction.Next,
+            autoCorrectEnabled = false,
+            capitalization = KeyboardCapitalization.None,
+          ),
+        keyboardActions = KeyboardActions(onNext = { passwordFocus.requestFocus() }),
+      )
+      Spacer(Modifier.height(8.dp))
+      OutlinedSecureTextField(
+        modifier =
+          Modifier.fillMaxWidth().focusRequester(passwordFocus).semantics {
+            contentType = ContentType.Password
+          },
+        state = passwordState,
+        enabled = !state.busy,
+        label = { Text(stringResource(StringsR.string.audiobookshelf_login_password)) },
+        textObfuscationMode =
+          if (showPassword) TextObfuscationMode.Visible else TextObfuscationMode.RevealLastTyped,
+        trailingIcon = {
+          IconButton(onClick = { showPassword = !showPassword }) {
+            Icon(
+              painter =
+                painterResource(
+                  if (showPassword) UiR.drawable.ic_visibility_off else UiR.drawable.ic_visibility,
+                ),
+              contentDescription =
+                stringResource(
+                  if (showPassword) {
+                    StringsR.string.audiobookshelf_login_password_hide
+                  } else {
+                    StringsR.string.audiobookshelf_login_password_show
+                  },
+                ),
+            )
+          }
+        },
+        isError = state.error != null,
+        supportingText =
+          state.error?.let { error ->
+            {
+              Text(
+                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                text = error.message(),
+              )
+            }
+          },
+        keyboardOptions =
+          KeyboardOptions(
+            keyboardType = KeyboardType.Password,
+            imeAction = ImeAction.Done,
+            autoCorrectEnabled = false,
+          ),
+        onKeyboardAction = { onProxyBasicLogin() },
+      )
+    }
+  }
 }
 
 @Composable
@@ -464,6 +730,14 @@ private fun AddressPreview() {
       onUsernameChange = {},
       onPasswordChange = {},
       onLogin = {},
+      onOidcLogin = {},
+      onProxyModeChange = {},
+      onProxyClientIdChange = {},
+      onProxyUsernameChange = {},
+      onProxyPasswordChange = {},
+      onOpenProxySettings = {},
+      onProxyBrowserLogin = {},
+      onProxyBasicLogin = {},
       onLibraryToggle = {},
       onConnect = {},
       onRetryLibraries = {},
@@ -493,6 +767,14 @@ private fun LibrariesPreview() {
       onUsernameChange = {},
       onPasswordChange = {},
       onLogin = {},
+      onOidcLogin = {},
+      onProxyModeChange = {},
+      onProxyClientIdChange = {},
+      onProxyUsernameChange = {},
+      onProxyPasswordChange = {},
+      onOpenProxySettings = {},
+      onProxyBrowserLogin = {},
+      onProxyBasicLogin = {},
       onLibraryToggle = {},
       onConnect = {},
       onRetryLibraries = {},

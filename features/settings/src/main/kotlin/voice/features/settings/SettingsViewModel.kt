@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import voice.core.analytics.api.Analytics
 import voice.core.analytics.api.AnalyticsConsentStore
+import voice.core.audiobookshelf.AudiobookshelfConnection
 import voice.core.audiobookshelf.AudiobookshelfFeatureFlag
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.common.AppInfoProvider
@@ -137,8 +138,8 @@ class SettingsViewModel(
     }
       .collectAsState(initial = null)
       .value
-    val audiobookshelfServer = remember {
-      serverAccount.serverName.map(::AudiobookshelfServerName)
+    val audiobookshelfConnection = remember {
+      serverAccount.connection.map(::AudiobookshelfConnectionState)
     }
       .collectAsState(initial = null)
       .value
@@ -165,7 +166,7 @@ class SettingsViewModel(
         foldersWithoutAccess == null ||
         showDeveloperMenu == null ||
         supporterStatus == null ||
-        audiobookshelfServer == null ||
+        audiobookshelfConnection == null ||
         audiobookshelfEnabled == null
     ) {
       return null
@@ -202,14 +203,16 @@ class SettingsViewModel(
         },
       folderNames = folderNames,
       foldersWithoutAccess = foldersWithoutAccess,
-      audiobookshelfServer = audiobookshelfServer.name,
+      audiobookshelfServer = audiobookshelfConnection.connection?.serverName,
+      serverKind = audiobookshelfConnection.connection?.kind,
       // a connected server stays reachable, so it can be signed out of
-      showAudiobookshelf = audiobookshelfEnabled || audiobookshelfServer.name != null,
+      showAudiobookshelf =
+        audiobookshelfEnabled || audiobookshelfConnection.connection?.serverName != null,
     )
   }
 
   /** Tells a server that is still loading apart from no server at all. */
-  private data class AudiobookshelfServerName(val name: String?)
+  private data class AudiobookshelfConnectionState(val connection: AudiobookshelfConnection?)
 
   private fun folderNames(): Flow<List<String>> {
     if (kioskModeFeatureFlag.get()) {

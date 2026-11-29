@@ -23,11 +23,13 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.account.AccountStore
 import voice.core.audiobookshelf.account.PreferencesStore
 import voice.core.audiobookshelf.api.DeviceInfo
 import voice.core.audiobookshelf.api.SessionSyncRequest
 import voice.core.audiobookshelf.api.StartSessionRequest
+import voice.core.audiobookshelf.bookOrbitRef
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.itemId
 import voice.core.common.AppInfoProvider
@@ -78,7 +80,7 @@ internal class ListeningSessionReporter(
         }
         .distinctUntilChanged()
         .collectLatest { (playState, bookId) ->
-          if (bookId == null || !bookId.isRemote) {
+          if (bookId == null || !bookId.isRemote || bookId.bookOrbitRef != null) {
             close()
             return@collectLatest
           }
@@ -114,6 +116,7 @@ internal class ListeningSessionReporter(
     listenedMs: Long,
   ) = mutex.withLock {
     val account = accountStore.data.first()?.takeUnless { it.needsLogin } ?: return@withLock
+    if (account.kind != ServerKind.Audiobookshelf) return@withLock
     val stored = bookRepository.get(bookId) ?: return@withLock
     // the stored position lags behind while the book plays
     val book = playerController.livePlaybackState(bookId)?.let(stored::overlay) ?: stored
@@ -152,6 +155,7 @@ internal class ListeningSessionReporter(
     val closing = session ?: return@withLock
     session = null
     val account = accountStore.data.first() ?: return@withLock
+    if (account.kind != ServerKind.Audiobookshelf) return@withLock
     try {
       @Suppress("RETURN_VALUE_NOT_USED")
       http.authenticatedApi(account.serverUrl).closeSession(closing.id)

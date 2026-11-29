@@ -12,15 +12,15 @@
     <string name="audiobookshelf.login.address.action">Tovább</string>
     <string name="audiobookshelf.login.address.label">Szervercím</string>
     <string name="audiobookshelf.login.address.subtitle">Hallgassa a saját szerverén tárolt könyveit. A Voice gondoskodik róla, hogy a többi eszközén is ott folytathassa, ahol abbahagyta.</string>
-    <string name="audiobookshelf.login.address.title">Audiobookshelf csatlakoztatása</string>
+    <string name="audiobookshelf.login.address.title">Saját szerver csatlakoztatása</string>
     <string name="audiobookshelf.login.credentials.action">Bejelentkezés</string>
-    <string name="audiobookshelf.login.credentials.no_password">Ez a szerver csak egyszeri bejelentkezést (SSO) enged, amire a Voice még nem képes. Kérje meg a szerver üzemeltetőjét, hogy kapcsolja be a jelszavas bejelentkezést.</string>
+    <string name="audiobookshelf.login.credentials.no_password">A jelszavas bejelentkezés ki van kapcsolva ezen a szerveren. Kérje meg a szerver üzemeltetőjét, hogy kapcsolja be.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Használja a fiókját ezen a szerveren: %s.</string>
     <string name="audiobookshelf.login.credentials.title">Bejelentkezés</string>
     <string name="audiobookshelf.login.error.certificate">A telefonja nem bízik meg ennek a szervernek a tanúsítványában.</string>
     <string name="audiobookshelf.login.error.credentials">A felhasználónév vagy a jelszó nem stimmel.</string>
     <string name="audiobookshelf.login.error.failed">A bejelentkezés nem sikerült. Próbálja újra.</string>
-    <string name="audiobookshelf.login.error.not_found">A Voice nem talál Audiobookshelf-szervert ezen a címen. A megfelelő hálózaton van?</string>
+    <string name="audiobookshelf.login.error.not_found">A Voice nem talál Audiobookshelf- vagy BookOrbit-szervert ezen a címen. A megfelelő hálózaton van?</string>
     <string name="audiobookshelf.login.error.not_set_up">Ez a szerver még nincs beállítva. Előbb fejezze be a beállítást a webes felületén.</string>
     <string name="audiobookshelf.login.error.other_account">Ez egy másik fiók. Fiókváltáshoz előbb jelentkezzen ki.</string>
     <string name="audiobookshelf.login.error.too_old">A Voice-hoz Audiobookshelf 2.26 vagy újabb szükséges. Ezen a szerveren ez a verzió fut: %s.</string>
@@ -37,9 +37,17 @@
         <item quantity="one">%1$s · %2$d könyv</item>
         <item quantity="other">%1$s · %2$d könyv</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Bejelentkezés %s segítségével</string>
     <string name="audiobookshelf.login.password">Jelszó</string>
     <string name="audiobookshelf.login.password.hide">Jelszó elrejtése</string>
     <string name="audiobookshelf.login.password.show">Jelszó megjelenítése</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Bejelentkezés böngészővel</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Böngésző</string>
+    <string name="audiobookshelf.login.proxy.client_id">Ügyfél-azonosító</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Megnyitás böngészőben</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Alkalmazásjelszó</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s először bejelentkezést kér.</string>
+    <string name="audiobookshelf.login.proxy.title">Bejelentkezés proxyra</string>
     <string name="audiobookshelf.login.username">Felhasználónév</string>
     <string name="audiobookshelf.settings.downloads">Letöltések</string>
     <string name="audiobookshelf.settings.downloads.none">Még nincsenek letöltött könyvek</string>
@@ -150,7 +158,7 @@
         <item quantity="one">%d másodperc</item>
         <item quantity="other">%d másodperc</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Audiobookshelf csatlakoztatása</string>
+    <string name="folder.add.action.audiobookshelf">Szerver csatlakoztatása</string>
     <string name="folder.add.action.file">Inkább egyetlen fájl hozzáadása</string>
     <string name="folder.add.action.folder">Mappa kiválasztása</string>
     <string name="folder.add.help.answer.no_files">Még nincs hangoskönyvem</string>

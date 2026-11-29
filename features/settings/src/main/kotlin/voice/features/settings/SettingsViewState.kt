@@ -4,6 +4,7 @@ import java.time.LocalTime
 import java.time.YearMonth
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import voice.core.audiobookshelf.ServerKind
 import voice.core.data.supporter.SupporterBadge
 import voice.core.ui.ThemeColorScheme
 import voice.core.ui.ThemeMode
@@ -27,8 +28,9 @@ data class SettingsViewState(
   val supporterSince: YearMonth?,
   val folderNames: List<String>,
   val foldersWithoutAccess: Boolean,
-  /** The connected Audiobookshelf server, or null without one. */
+  /** The connected Audiobookshelf or BookOrbit server, or null without one. */
   val audiobookshelfServer: String?,
+  val serverKind: ServerKind? = null,
   val showAudiobookshelf: Boolean,
 ) {
 
@@ -54,6 +56,7 @@ data class SettingsViewState(
         folderNames = listOf("Audiobooks", "Sci-Fi", "Non-Fiction"),
         foldersWithoutAccess = false,
         audiobookshelfServer = "audiobooks.example.com",
+        serverKind = ServerKind.Audiobookshelf,
         showAudiobookshelf = true,
       )
     }

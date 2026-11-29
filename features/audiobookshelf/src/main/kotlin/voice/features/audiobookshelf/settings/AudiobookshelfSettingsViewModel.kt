@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import voice.core.audiobookshelf.AudiobookshelfConnection
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.audiobookshelf.ServerDownloads
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.ServerLibrary
 import voice.core.audiobookshelf.ServerReachability
 import voice.core.audiobookshelf.download.BookDownloadState
@@ -58,6 +59,7 @@ class AudiobookshelfSettingsViewModel(
     val current = connection ?: return null
     return AudiobookshelfSettingsViewState(
       serverName = current.serverName,
+      kind = current.kind,
       username = current.username,
       status =
         when {
@@ -168,6 +170,7 @@ class AudiobookshelfSettingsViewModel(
 
 internal data class AudiobookshelfSettingsViewState(
   val serverName: String,
+  val kind: ServerKind = ServerKind.Audiobookshelf,
   val username: String,
   val status: ServerStatus,
   val libraries: List<LibraryViewState>?,

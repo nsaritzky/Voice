@@ -29,15 +29,20 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerializationException
 import retrofit2.HttpException
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.ServerReachability
 import voice.core.audiobookshelf.account.Account
 import voice.core.audiobookshelf.account.AccountStore
+import voice.core.audiobookshelf.api.BookOrbitBookCard
+import voice.core.audiobookshelf.bookOrbitRef
 import voice.core.audiobookshelf.download.AudiobookshelfDownloads
 import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.data.BookId
+import voice.core.data.Bookmark
 import voice.core.data.isRemote
 import voice.core.data.repo.BookContentRepo
 import voice.core.data.repo.BookRepository
+import voice.core.data.repo.BookmarkRepo
 import voice.core.logging.api.Logger
 import voice.core.playback.playstate.PlayStateManager
 
@@ -56,9 +61,14 @@ internal constructor(
   private val librarySync: LibrarySync,
   private val progressSync: ProgressSync,
   private val bookmarkSync: BookmarkSync,
+  private val bookOrbitLibrarySync: BookOrbitLibrarySync,
+  private val bookOrbitProgressSync: BookOrbitProgressSync,
+  private val bookOrbitBookmarkSync: BookOrbitBookmarkSync,
+  private val bookOrbitSessionReporter: BookOrbitSessionReporter,
   private val downloads: AudiobookshelfDownloads,
   private val listeningSessionReporter: ListeningSessionReporter,
   private val bookRepository: BookRepository,
+  private val bookmarkRepo: BookmarkRepo,
   private val contentRepo: BookContentRepo,
   private val playStateManager: PlayStateManager,
   private val context: Context,
@@ -92,7 +102,9 @@ internal constructor(
     started = true
     scope.launch { hideBooksWithoutAccount() }
     listeningSessionReporter.start(scope)
+    bookOrbitSessionReporter.start(scope)
     pushLocalChanges()
+    syncBookmarkChanges()
     syncWhenOnline()
     sync(force = true)
   }
@@ -148,6 +160,13 @@ internal constructor(
   }
 
   private suspend fun syncNow(account: Account) {
+    when (account.kind) {
+      ServerKind.Audiobookshelf -> syncAudiobookshelf(account)
+      ServerKind.BookOrbit -> syncBookOrbit(account)
+    }
+  }
+
+  private suspend fun syncAudiobookshelf(account: Account) {
     try {
       val api = http.authenticatedApi(account.serverUrl)
       @Suppress("RETURN_VALUE_NOT_USED") api.me()
@@ -158,6 +177,34 @@ internal constructor(
       val books = bookRepository.all()
       progressSync.syncAll(account, user.mediaProgress)
       bookmarkSync.sync(account, user.bookmarks, books)
+      lastSyncAt = SystemClock.elapsedRealtime()
+    } catch (e: IOException) {
+      Logger.d("Could not reach the server: ${e::class.simpleName}")
+      reachability.value = ServerReachability.Unreachable
+    } catch (e: HttpException) {
+      Logger.w(e, "Could not sync with the server: HTTP ${e.code()}")
+    } catch (e: SerializationException) {
+      Logger.w(e, "The server answered in an unexpected way")
+    }
+  }
+
+  private suspend fun syncBookOrbit(account: Account) {
+    try {
+      val api = http.authenticatedBookOrbitApi(account.serverUrl)
+      @Suppress("RETURN_VALUE_NOT_USED") api.me()
+      reachability.value = ServerReachability.Reachable
+      val cards =
+        try {
+          bookOrbitLibrarySync.sync(account).also { downloads.reconcile() }
+        } catch (e: HttpException) {
+          Logger.w(e, "Could not sync the library: HTTP ${e.code()}")
+          emptyList<BookOrbitBookCard>()
+        } catch (e: SerializationException) {
+          Logger.w(e, "The server answered the library sync in an unexpected way")
+          emptyList<BookOrbitBookCard>()
+        }
+      bookOrbitProgressSync.syncAll(account, cards.associateBy { it.id })
+      bookOrbitBookmarkSync.syncAll(account)
       lastSyncAt = SystemClock.elapsedRealtime()
     } catch (e: IOException) {
       Logger.d("Could not reach the server: ${e::class.simpleName}")
@@ -197,13 +244,42 @@ internal constructor(
           val account = accountStore.data.first()?.takeUnless { it.needsLogin }
           if (account != null) {
             for (bookId in moved) {
-              if (!progressSync.push(account, bookId)) break
+              val sent =
+                when (account.kind) {
+                  ServerKind.Audiobookshelf -> progressSync.push(account, bookId)
+                  ServerKind.BookOrbit -> bookOrbitProgressSync.push(account, bookId)
+                }
+              if (!sent) break
               pushed += bookId
             }
           }
           // what couldn't go up stays moved, so it goes up with the next change
           previous = positions.mapValues { (bookId, position) ->
             if (bookId in moved && bookId !in pushed) before.getValue(bookId) else position
+          }
+        }
+    }
+  }
+
+  private fun syncBookmarkChanges() {
+    scope.launch {
+      var previous: Map<BookId, List<Bookmark>>? = null
+      bookmarkRepo
+        .flow()
+        .map { bookmarks -> bookmarks.groupBy { it.bookId } }
+        .distinctUntilChanged()
+        .debounce(3.seconds)
+        .collect { current ->
+          val before = previous
+          previous = current
+          if (before == null) return@collect
+          val changed = (before.keys + current.keys).filter { before[it] != current[it] }
+          if (changed.isEmpty()) return@collect
+          val account = accountStore.data.first()?.takeUnless { it.needsLogin } ?: return@collect
+          if (account.kind != ServerKind.BookOrbit) return@collect
+          for (bookId in changed) {
+            if (bookId.bookOrbitRef == null) continue
+            bookOrbitBookmarkSync.syncBook(account, bookId)
           }
         }
     }

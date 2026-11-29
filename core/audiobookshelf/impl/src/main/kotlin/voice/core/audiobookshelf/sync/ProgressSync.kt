@@ -56,7 +56,7 @@ internal class ProgressSync(
     val changes = Changes()
     bookRepository
       .all()
-      .filter { it.id.isRemote }
+      .filter { it.id.isRemote && it.content.isActive && it.id.itemId != null }
       .forEach { stale ->
         val itemId = stale.id.itemId ?: return@forEach
         // read right before deciding, as sending the books before can take a while

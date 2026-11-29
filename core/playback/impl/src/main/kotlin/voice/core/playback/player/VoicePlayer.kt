@@ -13,6 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import voice.core.analytics.api.Analytics
+import voice.core.data.BOOKORBIT_SCHEME
 import voice.core.data.BookContent
 import voice.core.data.ListeningEvent
 import voice.core.data.isRemote
@@ -326,7 +327,12 @@ class VoicePlayer(
         "skip_silence" to skipSilence.onOff(),
         "speed" to speedRange(playbackParameters.speed),
         "source" to source.analyticsName(),
-        "book_from" to if (bookId.isRemote) "audiobookshelf" else "folder",
+        "book_from" to
+          when {
+            bookId.value.startsWith("$BOOKORBIT_SCHEME:") -> "bookorbit"
+            bookId.isRemote -> "audiobookshelf"
+            else -> "folder"
+          },
       ),
     )
   }

@@ -272,16 +272,16 @@ class ServerBookUpdateTest {
     server.enqueue(MockResponse(code = 200, body = audiobookshelfJson.encodeToString(response)))
   }
 
-  private fun bookUpdate(repo: MemoryBookRepository) =
-    ServerBookUpdate(
-      http =
-        AudiobookshelfHttp(
-          AccountStore(MemoryDataStore<Account?>(account)),
-          OkHttpClient(),
-        ),
-      accountStore = AccountStore(MemoryDataStore<Account?>(account)),
+  private fun bookUpdate(repo: MemoryBookRepository): ServerBookUpdate {
+    val store = AccountStore(MemoryDataStore<Account?>(account))
+    val http = AudiobookshelfHttp(store, OkHttpClient())
+    return ServerBookUpdate(
+      http = http,
+      accountStore = store,
       bookRepository = repo,
+      bookOrbitBookUpdate = BookOrbitBookUpdate(http, store, repo),
     )
+  }
 
   private fun item(series: List<AbsSeries>) =
     item(

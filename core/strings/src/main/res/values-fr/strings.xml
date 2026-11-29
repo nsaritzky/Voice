@@ -13,15 +13,15 @@
     <string name="audiobookshelf.login.address.action">Continuer</string>
     <string name="audiobookshelf.login.address.label">Adresse du serveur</string>
     <string name="audiobookshelf.login.address.subtitle">Écoutez les livres de votre propre serveur. Voice synchronise votre progression avec vos autres appareils.</string>
-    <string name="audiobookshelf.login.address.title">Connecter Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Connecter votre serveur</string>
     <string name="audiobookshelf.login.credentials.action">Se connecter</string>
-    <string name="audiobookshelf.login.credentials.no_password">Ce serveur n\'autorise que l\'authentification unique (SSO), que Voice ne prend pas encore en charge. Demandez à la personne qui le gère d\'activer la connexion par mot de passe.</string>
+    <string name="audiobookshelf.login.credentials.no_password">La connexion par mot de passe est désactivée sur ce serveur. Demandez à la personne qui le gère de l\'activer.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Utilisez votre compte sur %s.</string>
     <string name="audiobookshelf.login.credentials.title">Connexion</string>
     <string name="audiobookshelf.login.error.certificate">Votre téléphone ne fait pas confiance au certificat de ce serveur.</string>
     <string name="audiobookshelf.login.error.credentials">Nom d\'utilisateur ou mot de passe incorrect.</string>
     <string name="audiobookshelf.login.error.failed">La connexion a échoué. Réessayez.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice ne trouve aucun serveur Audiobookshelf à cette adresse. Êtes-vous sur le bon réseau ?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice ne trouve aucun serveur Audiobookshelf ou BookOrbit à cette adresse. Êtes-vous sur le bon réseau ?</string>
     <string name="audiobookshelf.login.error.not_set_up">Ce serveur n\'est pas encore configuré. Terminez d\'abord la configuration dans son application web.</string>
     <string name="audiobookshelf.login.error.other_account">C\'est un autre compte. Pour changer de compte, déconnectez-vous d\'abord.</string>
     <string name="audiobookshelf.login.error.too_old">Voice nécessite Audiobookshelf 2.26 ou une version ultérieure. Ce serveur utilise la version %s.</string>
@@ -40,9 +40,17 @@
         <item quantity="many">%1$s · %2$d livres</item>
         <item quantity="other">%1$s · %2$d livres</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Se connecter avec %s</string>
     <string name="audiobookshelf.login.password">Mot de passe</string>
     <string name="audiobookshelf.login.password.hide">Masquer le mot de passe</string>
     <string name="audiobookshelf.login.password.show">Afficher le mot de passe</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Se connecter avec le navigateur</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Navigateur</string>
+    <string name="audiobookshelf.login.proxy.client_id">ID client</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Ouvrir dans le navigateur</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Mot de passe d\'application</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s vous demande de vous connecter d\'abord.</string>
+    <string name="audiobookshelf.login.proxy.title">Se connecter au proxy</string>
     <string name="audiobookshelf.login.username">Nom d\'utilisateur</string>
     <string name="audiobookshelf.settings.downloads">Téléchargements</string>
     <string name="audiobookshelf.settings.downloads.none">Aucun livre téléchargé pour l\'instant</string>
@@ -155,7 +163,7 @@
         <item quantity="many">%d secondes</item>
         <item quantity="other">%d secondes</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Connecter Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Connecter un serveur</string>
     <string name="folder.add.action.file">Ajouter plutôt un seul fichier</string>
     <string name="folder.add.action.folder">Choisir un dossier</string>
     <string name="folder.add.help.answer.no_files">Je n\'en ai pas encore</string>

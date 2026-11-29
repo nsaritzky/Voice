@@ -14,15 +14,15 @@
     <string name="audiobookshelf.login.address.action">Продолжить</string>
     <string name="audiobookshelf.login.address.label">Адрес сервера</string>
     <string name="audiobookshelf.login.address.subtitle">Слушайте книги со своего сервера. Voice синхронизирует место, где вы остановились, с другими вашими устройствами.</string>
-    <string name="audiobookshelf.login.address.title">Подключить Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Подключить свой сервер</string>
     <string name="audiobookshelf.login.credentials.action">Войти</string>
-    <string name="audiobookshelf.login.credentials.no_password">Этот сервер разрешает только единый вход (SSO), а Voice его пока не поддерживает. Попросите того, кто управляет сервером, включить вход по паролю.</string>
+    <string name="audiobookshelf.login.credentials.no_password">Вход по паролю на этом сервере отключён. Попросите того, кто управляет сервером, включить его.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Используйте свою учётную запись на %s.</string>
     <string name="audiobookshelf.login.credentials.title">Вход</string>
     <string name="audiobookshelf.login.error.certificate">Ваш телефон не доверяет сертификату этого сервера.</string>
     <string name="audiobookshelf.login.error.credentials">Неверное имя пользователя или пароль.</string>
     <string name="audiobookshelf.login.error.failed">Не удалось войти. Попробуйте ещё раз.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice не находит по этому адресу сервер Audiobookshelf. Вы подключены к нужной сети?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice не находит по этому адресу сервер Audiobookshelf или BookOrbit. Вы подключены к нужной сети?</string>
     <string name="audiobookshelf.login.error.not_set_up">Этот сервер ещё не настроен. Сначала завершите настройку в его веб-приложении.</string>
     <string name="audiobookshelf.login.error.other_account">Это другая учётная запись. Чтобы сменить учётную запись, сначала выйдите.</string>
     <string name="audiobookshelf.login.error.too_old">Для Voice нужен Audiobookshelf 2.26 или новее. На этом сервере установлена версия %s.</string>
@@ -43,9 +43,17 @@
         <item quantity="many">%1$s · %2$d книг</item>
         <item quantity="other">%1$s · %2$d книг</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Войти через %s</string>
     <string name="audiobookshelf.login.password">Пароль</string>
     <string name="audiobookshelf.login.password.hide">Скрыть пароль</string>
     <string name="audiobookshelf.login.password.show">Показать пароль</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Войти в браузере</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Браузер</string>
+    <string name="audiobookshelf.login.proxy.client_id">ID клиента</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Открыть в браузере</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Пароль приложения</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s сначала попросит войти.</string>
+    <string name="audiobookshelf.login.proxy.title">Войти в прокси</string>
     <string name="audiobookshelf.login.username">Имя пользователя</string>
     <string name="audiobookshelf.settings.downloads">Загрузки</string>
     <string name="audiobookshelf.settings.downloads.none">Скачанных книг пока нет</string>
@@ -160,7 +168,7 @@
         <item quantity="many">%d секунд</item>
         <item quantity="other">%d секунд</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Подключить Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Подключить сервер</string>
     <string name="folder.add.action.file">Добавить один файл вместо папки</string>
     <string name="folder.add.action.folder">Выбрать папку</string>
     <string name="folder.add.help.answer.no_files">Аудиокниг пока нет</string>

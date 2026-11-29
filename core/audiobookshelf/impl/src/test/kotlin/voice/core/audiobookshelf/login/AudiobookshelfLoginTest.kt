@@ -241,6 +241,7 @@ class AudiobookshelfLoginTest {
       http = http,
       sync = mockk(relaxed = true),
       analytics = mockk(relaxed = true),
+      browserAuthCallbacks = BrowserAuthCallbacks(),
     )
   }
 }

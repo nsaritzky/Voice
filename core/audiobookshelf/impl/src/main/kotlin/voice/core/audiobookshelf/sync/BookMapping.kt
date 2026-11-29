@@ -13,6 +13,7 @@ import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.data.MarkData
+import voice.core.data.repo.BookmarkRepo
 
 // the durations of the tracks and the chapters don't line up to the millisecond
 private const val BOUNDARY_TOLERANCE_SECONDS = 0.5
@@ -158,3 +159,23 @@ internal const val FINISHED_REMAINING_MS = 10_000L
 
 internal val Book.isFinished: Boolean
   get() = position > 0 && duration - position < FINISHED_REMAINING_MS
+
+internal suspend fun moveBookmarks(
+  bookmarkRepo: BookmarkRepo,
+  existing: BookContent,
+  previousChapters: List<Chapter>,
+  chapters: List<Chapter>,
+) {
+  val chapterIds = chapters.map { it.id }.toSet()
+  bookmarkRepo
+    .bookmarks(existing)
+    .filter { it.chapterId !in chapterIds }
+    .forEach { bookmark ->
+      val positionInBook =
+        previousChapters.positionInBook(bookmark.chapterId, bookmark.time) ?: return@forEach
+      val position = chapters.positionAt(positionInBook)
+      bookmarkRepo.addBookmark(
+        bookmark.copy(chapterId = position.chapterId, time = position.positionInChapter),
+      )
+    }
+}

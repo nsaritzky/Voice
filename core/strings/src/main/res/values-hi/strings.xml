@@ -12,15 +12,15 @@
     <string name="audiobookshelf.login.address.action">जारी रखें</string>
     <string name="audiobookshelf.login.address.label">सर्वर का पता</string>
     <string name="audiobookshelf.login.address.subtitle">अपने खुद के सर्वर की पुस्तकें सुनें। आपकी जगह आपके दूसरे डिवाइस के साथ सिंक रहती है।</string>
-    <string name="audiobookshelf.login.address.title">Audiobookshelf कनेक्ट करें</string>
+    <string name="audiobookshelf.login.address.title">अपना सर्वर कनेक्ट करें</string>
     <string name="audiobookshelf.login.credentials.action">साइन इन करें</string>
-    <string name="audiobookshelf.login.credentials.no_password">यह सर्वर सिर्फ़ सिंगल साइन-ऑन की अनुमति देता है, जो अभी Voice में नहीं है। सर्वर चलाने वाले व्यक्ति से पासवर्ड से साइन इन चालू करने को कहें।</string>
+    <string name="audiobookshelf.login.credentials.no_password">इस सर्वर पर पासवर्ड से साइन इन बंद है। सर्वर चलाने वाले व्यक्ति से इसे चालू करने को कहें।</string>
     <string name="audiobookshelf.login.credentials.subtitle">%s पर अपने खाते का इस्तेमाल करें।</string>
     <string name="audiobookshelf.login.credentials.title">साइन इन करें</string>
     <string name="audiobookshelf.login.error.certificate">आपका फ़ोन इस सर्वर के सर्टिफ़िकेट पर भरोसा नहीं करता।</string>
     <string name="audiobookshelf.login.error.credentials">उपयोगकर्ता नाम या पासवर्ड सही नहीं है।</string>
     <string name="audiobookshelf.login.error.failed">साइन इन नहीं हो पाया। फिर से कोशिश करें।</string>
-    <string name="audiobookshelf.login.error.not_found">Voice को वहाँ कोई Audiobookshelf सर्वर नहीं मिला। क्या आप सही नेटवर्क पर हैं?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice को वहाँ कोई Audiobookshelf या BookOrbit सर्वर नहीं मिला। क्या आप सही नेटवर्क पर हैं?</string>
     <string name="audiobookshelf.login.error.not_set_up">यह सर्वर अभी सेट अप नहीं हुआ है। पहले इसके वेब ऐप में सेटअप पूरा करें।</string>
     <string name="audiobookshelf.login.error.other_account">यह कोई दूसरा खाता है। खाता बदलने के लिए पहले साइन आउट करें।</string>
     <string name="audiobookshelf.login.error.too_old">Voice को Audiobookshelf 2.26 या उसके बाद का वर्शन चाहिए। इस सर्वर पर %s चल रहा है।</string>
@@ -37,9 +37,17 @@
         <item quantity="one">%1$s · %2$d पुस्तक</item>
         <item quantity="other">%1$s · %2$d पुस्तकें</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">%s से साइन इन करें</string>
     <string name="audiobookshelf.login.password">पासवर्ड</string>
     <string name="audiobookshelf.login.password.hide">पासवर्ड छिपाएँ</string>
     <string name="audiobookshelf.login.password.show">पासवर्ड दिखाएँ</string>
+    <string name="audiobookshelf.login.proxy.browser_action">ब्राउज़र से साइन इन करें</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">ब्राउज़र</string>
+    <string name="audiobookshelf.login.proxy.client_id">क्लाइंट ID</string>
+    <string name="audiobookshelf.login.proxy.open_browser">ब्राउज़र में खोलें</string>
+    <string name="audiobookshelf.login.proxy.password_mode">ऐप पासवर्ड</string>
+    <string name="audiobookshelf.login.proxy.subtitle">पहले %s में साइन इन करना होगा।</string>
+    <string name="audiobookshelf.login.proxy.title">प्रॉक्सी में साइन इन करें</string>
     <string name="audiobookshelf.login.username">उपयोगकर्ता नाम</string>
     <string name="audiobookshelf.settings.downloads">डाउनलोड</string>
     <string name="audiobookshelf.settings.downloads.none">अभी तक कोई पुस्तक डाउनलोड नहीं हुई</string>
@@ -150,7 +158,7 @@
         <item quantity="one">%d सेकंड</item>
         <item quantity="other">%d सेकंड</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Audiobookshelf कनेक्ट करें</string>
+    <string name="folder.add.action.audiobookshelf">सर्वर कनेक्ट करें</string>
     <string name="folder.add.action.file">इसके बजाय एक फ़ाइल जोड़ें</string>
     <string name="folder.add.action.folder">फ़ोल्डर चुनें</string>
     <string name="folder.add.help.answer.no_files">अभी कोई ऑडियोबुक नहीं</string>

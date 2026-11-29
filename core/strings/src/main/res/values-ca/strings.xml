@@ -13,15 +13,15 @@
     <string name="audiobookshelf.login.address.action">Continua</string>
     <string name="audiobookshelf.login.address.label">Adreça del servidor</string>
     <string name="audiobookshelf.login.address.subtitle">Escolteu els llibres del vostre propi servidor. Voice recorda per on aneu a tots els vostres dispositius.</string>
-    <string name="audiobookshelf.login.address.title">Connecta Audiobookshelf</string>
+    <string name="audiobookshelf.login.address.title">Connecteu el vostre servidor</string>
     <string name="audiobookshelf.login.credentials.action">Inicia la sessió</string>
-    <string name="audiobookshelf.login.credentials.no_password">Aquest servidor només permet l\'inici de sessió únic, que Voice encara no admet. Demaneu a qui l\'administra que activi l\'inici de sessió amb contrasenya.</string>
+    <string name="audiobookshelf.login.credentials.no_password">L\'inici de sessió amb contrasenya està desactivat en aquest servidor. Demaneu a qui l\'administra que l\'activi.</string>
     <string name="audiobookshelf.login.credentials.subtitle">Feu servir el vostre compte de %s.</string>
     <string name="audiobookshelf.login.credentials.title">Inicia la sessió</string>
     <string name="audiobookshelf.login.error.certificate">El vostre telèfon no confia en el certificat d\'aquest servidor.</string>
     <string name="audiobookshelf.login.error.credentials">El nom d\'usuari o la contrasenya no són correctes.</string>
     <string name="audiobookshelf.login.error.failed">No s\'ha pogut iniciar la sessió. Torneu-ho a provar.</string>
-    <string name="audiobookshelf.login.error.not_found">Voice no troba cap servidor d\'Audiobookshelf en aquesta adreça. Esteu a la xarxa correcta?</string>
+    <string name="audiobookshelf.login.error.not_found">Voice no troba cap servidor d\'Audiobookshelf ni de BookOrbit en aquesta adreça. Esteu a la xarxa correcta?</string>
     <string name="audiobookshelf.login.error.not_set_up">Aquest servidor encara no està configurat. Primer acabeu la configuració a la seva aplicació web.</string>
     <string name="audiobookshelf.login.error.other_account">Aquest és un altre compte. Per canviar de compte, primer tanqueu la sessió.</string>
     <string name="audiobookshelf.login.error.too_old">Voice necessita Audiobookshelf 2.26 o posterior. Aquest servidor té la versió %s.</string>
@@ -40,9 +40,17 @@
         <item quantity="many">%1$s · %2$d llibres</item>
         <item quantity="other">%1$s · %2$d llibres</item>
     </plurals>
+    <string name="audiobookshelf.login.oidc.action">Inicia la sessió amb %s</string>
     <string name="audiobookshelf.login.password">Contrasenya</string>
     <string name="audiobookshelf.login.password.hide">Amaga la contrasenya</string>
     <string name="audiobookshelf.login.password.show">Mostra la contrasenya</string>
+    <string name="audiobookshelf.login.proxy.browser_action">Inicia la sessió amb el navegador</string>
+    <string name="audiobookshelf.login.proxy.browser_mode">Navegador</string>
+    <string name="audiobookshelf.login.proxy.client_id">ID de client</string>
+    <string name="audiobookshelf.login.proxy.open_browser">Obre al navegador</string>
+    <string name="audiobookshelf.login.proxy.password_mode">Contrasenya de l\'aplicació</string>
+    <string name="audiobookshelf.login.proxy.subtitle">%s us demana que inicieu la sessió primer.</string>
+    <string name="audiobookshelf.login.proxy.title">Inicia la sessió al proxy</string>
     <string name="audiobookshelf.login.username">Nom d\'usuari</string>
     <string name="audiobookshelf.settings.downloads">Baixades</string>
     <string name="audiobookshelf.settings.downloads.none">Encara no hi ha cap llibre baixat</string>
@@ -155,7 +163,7 @@
         <item quantity="many">%d segons</item>
         <item quantity="other">%d segons</item>
     </plurals>
-    <string name="folder.add.action.audiobookshelf">Connecta Audiobookshelf</string>
+    <string name="folder.add.action.audiobookshelf">Connecta un servidor</string>
     <string name="folder.add.action.file">O afegeix un sol fitxer</string>
     <string name="folder.add.action.folder">Tria una carpeta</string>
     <string name="folder.add.help.answer.no_files">Encara no en tinc</string>

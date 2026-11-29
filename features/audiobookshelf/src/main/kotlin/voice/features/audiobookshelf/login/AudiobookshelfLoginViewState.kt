@@ -1,6 +1,7 @@
 package voice.features.audiobookshelf.login
 
 import java.io.File
+import voice.core.audiobookshelf.OidcProvider
 
 internal sealed interface AudiobookshelfLoginViewState {
 
@@ -15,8 +16,22 @@ internal sealed interface AudiobookshelfLoginViewState {
     val username: String = "",
     val password: String = "",
     val passwordLogin: Boolean = true,
+    val oidcProviders: List<OidcProvider> = emptyList(),
     val busy: Boolean = false,
     val error: CredentialsError? = null,
+  ) : AudiobookshelfLoginViewState
+
+  data class Proxy(
+    val serverName: String,
+    val browserAuthAvailable: Boolean,
+    val userSettingsUrl: String? = null,
+    val mode: ProxyLoginMode =
+      if (browserAuthAvailable) ProxyLoginMode.Browser else ProxyLoginMode.Basic,
+    val clientId: String = "",
+    val username: String = "",
+    val password: String = "",
+    val busy: Boolean = false,
+    val error: ProxyError? = null,
   ) : AudiobookshelfLoginViewState
 
   data class Libraries(
@@ -51,6 +66,17 @@ internal sealed interface AddressError {
   data object NotSetUp : AddressError
 
   data class TooOld(val version: String) : AddressError
+}
+
+internal enum class ProxyLoginMode {
+  Browser,
+  Basic,
+}
+
+internal enum class ProxyError {
+  WrongCredentials,
+  Unreachable,
+  Failed,
 }
 
 internal enum class CredentialsError {

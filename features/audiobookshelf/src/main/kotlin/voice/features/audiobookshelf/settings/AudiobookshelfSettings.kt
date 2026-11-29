@@ -83,6 +83,7 @@ import dev.zacsweers.metro.IntoSet
 import dev.zacsweers.metro.Provides
 import java.text.NumberFormat
 import kotlinx.coroutines.launch
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.audiobookshelf.download.WaitingFor
 import voice.core.common.rootGraphAs
@@ -172,7 +173,14 @@ private fun AudiobookshelfSettings(
       contentColor = MaterialTheme.colorScheme.onSurface,
       topBar = {
         LargeFlexibleTopAppBar(
-          title = { Text(stringResource(StringsR.string.audiobookshelf_title)) },
+          title = {
+            Text(
+              stringResource(
+                if (viewState?.kind == ServerKind.BookOrbit) StringsR.string.bookorbit_title
+                else StringsR.string.audiobookshelf_title,
+              ),
+            )
+          },
           navigationIcon = {
             IconButton(onClick = onBack) {
               Icon(

@@ -18,6 +18,20 @@
     <receiver
       android:name="voice.core.audiobookshelf.download.DownloadActionReceiver"
       android:exported="false" />
+    <activity
+      android:name="voice.core.audiobookshelf.login.OAuthRedirectActivity"
+      android:exported="true"
+      android:launchMode="singleTask"
+      android:theme="@android:style/Theme.NoDisplay">
+      <intent-filter>
+        <action android:name="android.intent.action.VIEW" />
+        <category android:name="android.intent.category.DEFAULT" />
+        <category android:name="android.intent.category.BROWSABLE" />
+        <data android:scheme="bookorbit" />
+        <data android:scheme="voice" />
+        <data android:host="oauth2-callback" />
+      </intent-filter>
+    </activity>
   </application>
 
 </manifest>

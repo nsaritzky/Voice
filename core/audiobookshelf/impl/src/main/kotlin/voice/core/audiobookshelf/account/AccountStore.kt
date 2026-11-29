@@ -17,7 +17,21 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.nullable
 import kotlinx.serialization.builtins.serializer
+import voice.core.audiobookshelf.ProxyServerAuth
+import voice.core.audiobookshelf.ServerKind
 import voice.core.audiobookshelf.audiobookshelfJson
+import voice.core.audiobookshelf.login.serverName
+
+@Serializable
+internal data class ProxyAuth(
+  val username: String,
+  val password: String,
+  val expiresAtEpochMs: Long? = null,
+  val tokenEndpoint: String? = null,
+  val clientId: String? = null,
+  val proxyClientId: String? = null,
+  val refreshToken: String? = null,
+) : ProxyServerAuth
 
 @Serializable
 internal data class Account(
@@ -31,7 +45,14 @@ internal data class Account(
   val serverVersion: String,
   /** The server no longer accepts the tokens, so the listener has to sign in again. */
   val needsLogin: Boolean = false,
+  val kind: ServerKind = ServerKind.Audiobookshelf,
+  val instanceId: String? = null,
+  val proxyAuth: ProxyAuth? = null,
 )
+
+internal val Account.instanceKey: String
+  get() =
+    instanceId?.takeIf { it.isNotBlank() && '/' !in it } ?: serverName(serverUrl).replace('/', '_')
 
 @Serializable
 internal data class Preferences(
@@ -51,6 +72,16 @@ internal data class SyncedProgress(
   val positionMs: Long,
   val finished: Boolean,
   val serverLastUpdate: Long,
+  val revision: Int = 0,
+  val manifestRevision: String? = null,
+)
+
+@Serializable
+internal data class BookOrbitStoredBook(
+  val cardStamp: String,
+  val coverVersion: String,
+  val coverStampMs: Long,
+  val manifestRevision: String,
 )
 
 @SingleIn(AppScope::class)
@@ -97,6 +128,23 @@ internal class SyncedProgressStore(store: DataStore<Map<String, SyncedProgress>>
       context = context,
       fileName = "syncedProgress",
       serializer = MapSerializer(String.serializer(), SyncedProgress.serializer()),
+      defaultValue = emptyMap(),
+    ),
+  )
+}
+
+@SingleIn(AppScope::class)
+internal class BookOrbitBooksStore(store: DataStore<Map<String, BookOrbitStoredBook>>) :
+  DataStore<Map<String, BookOrbitStoredBook>> by store {
+
+  @Inject
+  constructor(
+    context: Context,
+  ) : this(
+    jsonStore(
+      context = context,
+      fileName = "bookorbitBooks",
+      serializer = MapSerializer(String.serializer(), BookOrbitStoredBook.serializer()),
       defaultValue = emptyMap(),
     ),
   )

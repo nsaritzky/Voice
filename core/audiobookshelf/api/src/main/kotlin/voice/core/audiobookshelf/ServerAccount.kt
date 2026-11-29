@@ -27,4 +27,5 @@ data class AudiobookshelfConnection(
   val username: String,
   val libraryIds: List<String>,
   val needsLogin: Boolean,
+  val kind: ServerKind = ServerKind.Audiobookshelf,
 )

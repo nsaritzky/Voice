@@ -45,7 +45,10 @@ internal class BookmarkSync(
     books: List<Book>? = null,
   ) = mutex.withLock {
     val api = http.authenticatedApi(account.serverUrl)
-    val remoteBooks = (books ?: bookRepository.all()).filter { it.id.isRemote }
+    val remoteBooks =
+      (books ?: bookRepository.all()).filter {
+        it.id.isRemote && it.content.isActive && it.id.itemId != null
+      }
     val serverByItem = serverBookmarks.groupBy { it.libraryItemId }
     val synced = syncedBookmarksStore.data.first().toMutableMap()
     try {
