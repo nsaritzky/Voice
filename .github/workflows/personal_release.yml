@@ -1,0 +1,83 @@
+name: Personal Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_notes:
+        description: Notes shown in Obtainium. Defaults to the commits since the last personal build.
+        required: false
+        type: string
+  push:
+    branches: [main]
+
+concurrency:
+  group: personal-release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+
+      - uses: ./.github/actions/build_setup
+
+      - name: Decode keystore
+        env:
+          SIGNING_KEYSTORE: ${{ secrets.PERSONAL_SIGNING_KEYSTORE }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/signing"
+          printf '%s' "$SIGNING_KEYSTORE" | base64 --decode > "$RUNNER_TEMP/signing/signing.keystore"
+
+      - name: Build FOSS APK
+        env:
+          SIGNING_STORE_PASSWORD: ${{ secrets.PERSONAL_SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.PERSONAL_SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.PERSONAL_SIGNING_KEY_PASSWORD }}
+        run: |
+          version_name="personal-$(date -u +%Y%m%d-%H%M%S)"
+          version_code=$(date -u +%s)
+          echo "version_name=$version_name" >> "$GITHUB_ENV"
+          echo "version_code=$version_code" >> "$GITHUB_ENV"
+          ./gradlew :app:assembleFossRelease \
+            -Pvoice.versionName="$version_name" \
+            -Pvoice.versionCode="$version_code" \
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/signing/signing.keystore" \
+            -Pandroid.injected.signing.store.password="$SIGNING_STORE_PASSWORD" \
+            -Pandroid.injected.signing.key.alias="$SIGNING_KEY_ALIAS" \
+            -Pandroid.injected.signing.key.password="$SIGNING_KEY_PASSWORD"
+
+      - name: Write release notes
+        env:
+          INPUT_NOTES: ${{ inputs.release_notes }}
+        run: |
+          notes="$INPUT_NOTES"
+          if [[ -z "$notes" ]]; then
+            previous=$(git tag --list 'personal-*' --sort=-creatordate | head -n 1)
+            if [[ -n "$previous" ]]; then
+              notes=$(git log --format='- %s' "$previous..HEAD")
+            fi
+            if [[ -z "$notes" ]]; then
+              notes=$(git log -1 --format='- %s')
+            fi
+          fi
+          printf '%s\n' "$notes" > "$RUNNER_TEMP/notes.md"
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/foss/release/app-foss-release.apk voice-foss-release.apk
+          gh release create "$version_name" \
+            voice-foss-release.apk \
+            --title "$version_name" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            --target "$GITHUB_SHA" \
+            --latest
