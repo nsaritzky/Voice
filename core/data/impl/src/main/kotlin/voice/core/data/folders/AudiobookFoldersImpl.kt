@@ -31,6 +31,7 @@ internal constructor(
   private val singleFolderAudiobookFoldersStore: SingleFolderAudiobookFoldersStore,
   private val singleFileAudiobookFoldersStore: SingleFileAudiobookFoldersStore,
   private val authorAudiobookFoldersStore: AuthorAudiobookFoldersStore,
+  private val autoAudiobookFoldersStore: AutoAudiobookFoldersStore,
   private val context: Context,
   private val cachedDocumentFileFactory: CachedDocumentFileFactory,
   private val analytics: Analytics,
@@ -39,8 +40,8 @@ internal constructor(
 
   private val scope = MainScope()
 
-  // allowing access to a folder that's already stored again leaves the stores unchanged, so they
-  // don't emit
+  // platform: allowing access to a folder that's already stored again leaves the stores unchanged,
+  // so they don't emit
   private val grantsChanged = MutableStateFlow(0)
 
   private val storedFolders: Flow<StoredFolders> =
@@ -54,8 +55,8 @@ internal constructor(
       .combine(grantsChanged) { stored, _ ->
         StoredFolders(stored = stored, withAccess = persistedUriPermissions.persistedUris())
       }
-      // reading the access asks the system, which the library would otherwise do on the main thread
-      // at start
+      // perf: reading the access asks the system, which the library would otherwise do on the main
+      // thread at start
       .flowOn(Dispatchers.IO)
 
   public override fun all(): Flow<Map<FolderType, List<DocumentFileWithUri>>> {
@@ -79,19 +80,20 @@ internal constructor(
     }
   }
 
-  // some Samsung phones reject tree uris that look valid, see #4342
+  // platform: some Samsung phones reject tree uris that look valid, see #4342
   private fun Uri.toDocumentFile(folderType: FolderType): CachedDocumentFile? {
     val uri =
       when (folderType) {
         FolderType.SingleFile -> this
         FolderType.SingleFolder,
         FolderType.Root,
-        FolderType.Author -> {
+        FolderType.Author,
+        FolderType.Auto -> {
           val treeDocumentId =
             try {
               DocumentsContract.getTreeDocumentId(this)
             } catch (_: IllegalArgumentException) {
-              // the message has the uri, which must not reach Crashlytics
+              // guard: the message has the uri, which must not reach Crashlytics
               Logger.nonFatal(IllegalArgumentException("Invalid tree uri of a $folderType folder"))
               return null
             }
@@ -110,8 +112,8 @@ internal constructor(
     grantsChanged.update { it + 1 }
     scope.launch {
       dataStore(type).updateData { it + uri }
-      // a folder has one type, so adding it again with another type moves it. It's added first so a
-      // scan in
+      // order: a folder has one type, so adding it again with another type moves it. It's added
+      // first so a scan in
       // between never misses its books.
       FolderType.entries
         .filter { it != type }
@@ -121,7 +123,7 @@ internal constructor(
     }
   }
 
-  // one at a time, as taking both takes nothing when the picker only granted reading
+  // platform: one at a time, as taking both takes nothing when the picker only granted reading
   private fun takePermission(
     uri: Uri,
     type: FolderType,
@@ -166,11 +168,12 @@ internal constructor(
       FolderType.SingleFolder -> singleFolderAudiobookFoldersStore
       FolderType.Root -> rootAudioBookFoldersStore
       FolderType.Author -> authorAudiobookFoldersStore
+      FolderType.Auto -> autoAudiobookFoldersStore
     }
   }
 
   public override suspend fun hasAnyFolders(): Boolean {
-    // folders without access count too, as the library asks to allow access to them again
+    // product: folders without access count too, as the library asks to allow access to them again
     return FolderType.entries.any {
       dataStore(it).data.first().isNotEmpty()
     }

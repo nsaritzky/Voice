@@ -11,7 +11,7 @@ import voice.core.data.BookMetadata
 import voice.core.data.Chapter
 import voice.core.data.MarkData
 
-// the durations of the tracks and the chapters don't line up to the millisecond
+// format: the durations of the tracks and the chapters don't line up to the millisecond
 private const val BOUNDARY_TOLERANCE_MS = 500L
 
 internal fun parseIsoInstantOrZero(value: String): Instant =

@@ -28,10 +28,8 @@ data class SettingsViewState(
   val supporterSince: YearMonth?,
   val folderNames: List<String>,
   val foldersWithoutAccess: Boolean,
-  /** The connected Audiobookshelf or BookOrbit server, or null without one. */
   val audiobookshelfServer: String?,
   val serverKind: ServerKind? = null,
-  val showAudiobookshelf: Boolean,
 ) {
 
   companion object {
@@ -57,7 +55,6 @@ data class SettingsViewState(
         foldersWithoutAccess = false,
         audiobookshelfServer = "audiobooks.example.com",
         serverKind = ServerKind.Audiobookshelf,
-        showAudiobookshelf = true,
       )
     }
   }

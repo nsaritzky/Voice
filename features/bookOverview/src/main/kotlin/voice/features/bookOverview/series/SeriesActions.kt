@@ -101,7 +101,7 @@ private fun SeriesActionsScreen(name: String) {
         .seriesActionsViewModelFactory
         .create(name)
     }
-  // shown once the series is loaded, so the sheet rises at its full height
+  // ux: shown once the series is loaded, so the sheet rises at its full height
   val state = viewModel.state() ?: return
   CoverTheme(cover = state.series.covers.first()) {
     val sheetState =
@@ -110,7 +110,7 @@ private fun SeriesActionsScreen(name: String) {
         enabledValues = setOf(Hidden, Expanded),
       )
     val scope = rememberCoroutineScope()
-    // the first choice wins, so taps while the sheet slides away can't add a second action
+    // guard: the first choice wins, so taps while the sheet slides away can't add a second action
     var closing by remember { mutableStateOf(false) }
     ModalBottomSheet(
       sheetState = sheetState,
@@ -124,7 +124,7 @@ private fun SeriesActionsScreen(name: String) {
           if (!closing) {
             closing = true
             scope.launch {
-              // a second tap or a back press stops the slide, the choice still counts
+              // platform: a second tap or a back press stops the slide, the choice still counts
               try {
                 sheetState.hide()
               } finally {
@@ -161,7 +161,7 @@ private fun SeriesActionsContent(
     )
     Spacer(Modifier.height(24.dp))
     AnimatedContent(
-      // keyed by the item, so new counts don't swap the step again
+      // ux: keyed by the item, so new counts don't swap the step again
       targetState = state.statuses.find { it.item == confirming },
       contentKey = { it?.item },
       transitionSpec = {
@@ -202,6 +202,17 @@ private fun SeriesActionRows(
   onItemClick: (BottomSheetItem) -> Unit,
 ) {
   Column {
+    // ux: first, as it shows up a moment later and the sheet then grows without moving the rows
+    // below
+    if (state.canSplitOrJoin) {
+      ActionRow(
+        item = BottomSheetItem.SplitOrJoin,
+        style = BottomSheetItem.SplitOrJoin.style(),
+        shape = segmentedShape(0, 1),
+        onClick = { onItemClick(BottomSheetItem.SplitOrJoin) },
+      )
+      Spacer(Modifier.height(20.dp))
+    }
     if (state.statuses.isNotEmpty()) {
       Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         state.statuses.forEachIndexed { index, status ->
@@ -247,7 +258,7 @@ private fun ConfirmStatus(
       modifier = Modifier.padding(horizontal = 8.dp),
     )
     Spacer(Modifier.height(24.dp))
-    // stacked, as the names of the statuses are too long to share a row in many languages
+    // ux: stacked, as the names of the statuses are too long to share a row in many languages
     Button(
       onClick = onConfirm,
       shapes = ButtonDefaults.shapes(),
@@ -277,7 +288,7 @@ private class StatusTexts(
   @PluralsRes val confirm: Int,
 )
 
-// the words of a book's status don't fit a series in every language
+// ux: the words of a book's status don't fit a series in every language
 private val BottomSheetItem.statusTexts: StatusTexts
   get() =
     if (this == BottomSheetItem.BookCategoryMarkAsCompleted) {
@@ -301,7 +312,7 @@ private fun SeriesHeader(
     modifier = modifier,
     verticalAlignment = Alignment.CenterVertically,
   ) {
-    // not the series' shared cover, the library's stack stays where it is under the sheet
+    // ux: not the series' shared cover, the library's stack stays where it is under the sheet
     CoverStack(
       covers = series.covers,
       gapColor = BottomSheetDefaults.ContainerColor,

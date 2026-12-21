@@ -40,7 +40,6 @@ internal sealed interface AudiobookshelfLoginViewState {
     val libraries: List<LibraryViewState> = emptyList(),
     val covers: List<File> = emptyList(),
     val busy: Boolean = false,
-    /** The server didn't answer with its libraries. */
     val failed: Boolean = false,
   ) : AudiobookshelfLoginViewState {
     val bookCount: Int
@@ -84,6 +83,6 @@ internal enum class CredentialsError {
   Unreachable,
   Failed,
 
-  /** Signing in again only renews the login, another account needs a sign out first. */
+  /** product: Signing in again only renews the login, another account needs a sign out first. */
   OtherAccount,
 }

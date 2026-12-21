@@ -43,7 +43,7 @@ class BookmarkSyncTest {
       chapters = listOf(AbsChapter(0.0, 60.0, "One"), AbsChapter(60.0, 120.0, "Two")),
       id = "item",
     )
-  private val chapters = item.chapters()
+  private val chapters = item.chapters()!!
   private val book =
     item.toBookContent(chapters, existing = null).let { Book(it, chapters, CustomMetadata(it.id)) }
   private val synced = MemoryDataStore<Map<String, String>>(emptyMap())
@@ -86,7 +86,6 @@ class BookmarkSyncTest {
     assertEquals(80.0, body.getValue("time").jsonPrimitive.double)
     assertEquals("Two", body.getValue("title").jsonPrimitive.content)
     assertEquals(mapOf("item@80" to "Two"), synced.data.first())
-    // the bookmark here stays untitled
     coVerify(exactly = 0) {
       bookmarkRepo.addBookmark(any())
       bookmarkRepo.deleteBookmark(any())

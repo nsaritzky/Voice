@@ -20,7 +20,6 @@ import kotlinx.coroutines.launch
 import voice.core.analytics.api.Analytics
 import voice.core.analytics.api.AnalyticsConsentStore
 import voice.core.audiobookshelf.AudiobookshelfConnection
-import voice.core.audiobookshelf.AudiobookshelfFeatureFlag
 import voice.core.audiobookshelf.ServerAccount
 import voice.core.common.AppInfoProvider
 import voice.core.common.DispatcherProvider
@@ -72,7 +71,6 @@ class SettingsViewModel(
   private val zone: () -> ZoneId,
   private val dispatcherProvider: DispatcherProvider,
   private val serverAccount: ServerAccount,
-  private val audiobookshelfFeatureFlag: AudiobookshelfFeatureFlag,
   private val analytics: Analytics,
 ) : SettingsListener {
 
@@ -82,8 +80,8 @@ class SettingsViewModel(
   private var appVersionTapCount = 0
 
   /**
-   * Null until every setting is read. Placeholder values would show for a moment and then animate
-   * over to the real ones, as if they had just been changed.
+   * ux: Null until every setting is read. Placeholder values would show for a moment and then
+   * animate over to the real ones, as if they had just been changed.
    */
   @Composable
   fun viewState(): SettingsViewState? {
@@ -117,7 +115,8 @@ class SettingsViewModel(
     }
       .collectAsState(initial = null)
       .value
-    // reading the folders and their names asks other processes, so that's kept off the main thread
+    // perf: reading the folders and their names asks other processes, so that's kept off the main
+    // thread
     val folderNames = remember {
       folderNames()
     }
@@ -143,11 +142,6 @@ class SettingsViewModel(
     }
       .collectAsState(initial = null)
       .value
-    val audiobookshelfEnabled = remember {
-      audiobookshelfFeatureFlag.flow.map { it.value }
-    }
-      .collectAsState(initial = null)
-      .value
     val dynamicColorAvailable = remember {
       dynamicColorAvailability.isSupported()
     }
@@ -166,8 +160,7 @@ class SettingsViewModel(
         foldersWithoutAccess == null ||
         showDeveloperMenu == null ||
         supporterStatus == null ||
-        audiobookshelfConnection == null ||
-        audiobookshelfEnabled == null
+        audiobookshelfConnection == null
     ) {
       return null
     }
@@ -205,13 +198,10 @@ class SettingsViewModel(
       foldersWithoutAccess = foldersWithoutAccess,
       audiobookshelfServer = audiobookshelfConnection.connection?.serverName,
       serverKind = audiobookshelfConnection.connection?.kind,
-      // a connected server stays reachable, so it can be signed out of
-      showAudiobookshelf =
-        audiobookshelfEnabled || audiobookshelfConnection.connection?.serverName != null,
     )
   }
 
-  /** Tells a server that is still loading apart from no server at all. */
+  /** ux: Tells a server that is still loading apart from no server at all. */
   private data class AudiobookshelfConnectionState(val connection: AudiobookshelfConnection?)
 
   private fun folderNames(): Flow<List<String>> {
@@ -279,7 +269,7 @@ class SettingsViewModel(
 
   override fun seekAmountStepped(step: Duration) {
     mainScope.launch {
-      // relative to the stored amount, so quick taps add up before the screen catches up
+      // guard: relative to the stored amount, so quick taps add up before the screen catches up
       seekTimeStore.updateData { (it + step).coerceIn(SEEK_TIME_RANGE) }
     }
   }

@@ -3,8 +3,6 @@ package voice.features.bookmark
 import androidx.compose.runtime.saveable.LocalSaveableStateRegistry
 import androidx.compose.runtime.saveable.SaveableStateRegistry
 import androidx.compose.runtime.withCompositionLocal
-import app.cash.molecule.RecompositionMode
-import app.cash.molecule.launchMolecule
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.mockk.Runs
@@ -14,6 +12,8 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -24,6 +24,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,7 +32,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import voice.core.analytics.api.Analytics
 import voice.core.common.DispatcherProvider
 import voice.core.data.BookId
@@ -49,6 +53,16 @@ import voice.core.ui.formatTime
 import voice.navigation.Navigator
 
 class BookmarkViewModelTest {
+
+  @BeforeTest
+  fun setMainDispatcher() {
+    Dispatchers.setMain(UnconfinedTestDispatcher(scope.testScheduler))
+  }
+
+  @AfterTest
+  fun resetMainDispatcher() {
+    Dispatchers.resetMain()
+  }
 
   private val scope = TestScope()
   private val arrival = testChapter()
@@ -116,7 +130,7 @@ class BookmarkViewModelTest {
     validate: suspend ReceiveTurbine<BookmarkViewState?>.() -> Unit,
   ) = scope.runTest {
     backgroundScope
-      .launchMolecule(RecompositionMode.Immediate) {
+      .launchStartedMolecule {
         viewState()
       }
       .test {
@@ -257,13 +271,12 @@ class BookmarkViewModelTest {
       scope.backgroundScope.launch {
         viewModel.viewEffects.collect { effect ->
           shown += effect
-          // the snackbar stays until it times out
           delay(4.seconds)
         }
       }
       bookmarks.forEach { viewModel.onDelete(it.id) }
       awaitState { it.totalCount == 0 }
-      // advanceUntilIdle doesn't run the background collector
+      // platform: advanceUntilIdle doesn't run the background collector
       scope.testScheduler.advanceTimeBy(1.minutes)
       assertEquals<List<BookmarkViewEffect>>(
         expected = bookmarks.map { BookmarkViewEffect.Deleted(it) },
@@ -325,7 +338,6 @@ class BookmarkViewModelTest {
   @Test
   fun `the time left of a book that was never played is at the last speed`() {
     viewModel(lastPlaybackSpeed = 2F).test {
-      // 5 of 20 minutes are left
       val state = awaitState { it.bookBar != null }
       assertEquals(
         expected = formatTime(2.5.minutes.inWholeMilliseconds),
@@ -339,7 +351,6 @@ class BookmarkViewModelTest {
     val viewModel = viewModel()
     viewModel.onSortChange(BookmarkSort.Story)
     viewModel.test {
-      // the stored position: 5 minutes into the second of two 10 minute chapters
       awaitState { it.bookBar?.percent == 75 }
       livePlaybackState.value =
         LivePlaybackState(
@@ -436,7 +447,6 @@ class BookmarkViewModelTest {
       cancelAndIgnoreRemainingEvents()
     }
 
-    // as after process death: a new view model, with what the screen saved
     val restored =
       SaveableStateRegistry(restoredValues = registry.performSave(), canBeSaved = { true })
     viewModel(editBookmarkId = editBookmarkId).states(restored).test {
@@ -447,7 +457,7 @@ class BookmarkViewModelTest {
   }
 
   private fun BookmarkViewModel.states(registry: SaveableStateRegistry) =
-    scope.backgroundScope.launchMolecule(RecompositionMode.Immediate) {
+    scope.backgroundScope.launchStartedMolecule {
       withCompositionLocal(LocalSaveableStateRegistry provides registry) {
         viewState()
       }
@@ -527,17 +537,16 @@ class BookmarkViewModelTest {
     val viewModel = viewModel(historyTabOpenStore = MemoryDataStore(true))
     val firstComposition = Job(backgroundScope.coroutineContext[Job])
     CoroutineScope(backgroundScope.coroutineContext + firstComposition)
-      .launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }
+      .launchStartedMolecule { viewModel.viewState() }
       .test {
         awaitState()
         cancelAndIgnoreRemainingEvents()
       }
     testScheduler.runCurrent()
 
-    // a rotation keeps the view model, but composes its view state again
     firstComposition.cancel()
     backgroundScope
-      .launchMolecule(RecompositionMode.Immediate) { viewModel.viewState() }
+      .launchStartedMolecule { viewModel.viewState() }
       .test {
         awaitState()
         cancelAndIgnoreRemainingEvents()

@@ -43,8 +43,8 @@ private val BOOKORBIT_REPORT_INTERVAL = 30.seconds
 private val BOOKORBIT_CLOSE_AFTER_PAUSE = 10.minutes
 
 /**
- * Tells BookOrbit what is played, so its listening stats fill up and the position stays current
- * while the book plays. The [BookOrbitProgressSync] sends the position after a pause.
+ * format: Tells BookOrbit what is played, so its listening stats fill up and the position stays
+ * current while the book plays. The [BookOrbitProgressSync] sends the position after a pause.
  */
 @SingleIn(AppScope::class)
 @Inject
@@ -101,7 +101,7 @@ internal class BookOrbitSessionReporter(
             } finally {
               withContext(NonCancellable) {
                 val listenedMs = SystemClock.elapsedRealtime() - reportedAt
-                // the position of the pause is written a moment after the pause itself
+                // order: the position of the pause is written a moment after the pause itself
                 delay(500.milliseconds)
                 report(bookId, listenedMs)
               }

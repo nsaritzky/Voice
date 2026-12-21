@@ -12,11 +12,14 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.withContext
 import voice.core.data.folders.AudiobookFolders
+import voice.core.data.folders.FolderContentStore
 import voice.core.data.folders.FolderType
 import voice.core.documentfile.nameFromPath
 import voice.core.documentfile.nameWithoutExtension
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.scanner.MediaScanTrigger
+import voice.core.scanner.findBooks
+import voice.core.scanner.guessContent
 import voice.navigation.Destination
 import voice.navigation.Navigator
 import voice.navigation.Origin
@@ -27,6 +30,7 @@ class FolderPickerViewModel(
   private val navigator: Navigator,
   private val mediaScanTrigger: MediaScanTrigger,
   private val kioskModeFeatureFlag: KioskModeFeatureFlag,
+  private val folderContents: FolderContentStore,
 ) {
 
   @Composable
@@ -45,15 +49,17 @@ class FolderPickerViewModel(
       .collectAsState(initial = null)
     return FolderPickerViewState(
       items = folders.orEmpty(),
-      // keeps the empty state from flashing up while the folders are read
+      // ux: keeps the empty state from flashing up while the folders are read
       loading = folders == null,
     )
   }
 
   private fun items(): Flow<List<FolderPickerViewState.Item>> {
-    return combine(audiobookFolders.all(), audiobookFolders.withoutAccess()) {
-      folders,
-      foldersWithoutAccess ->
+    return combine(
+      audiobookFolders.all(),
+      audiobookFolders.withoutAccess(),
+      folderContents.data,
+    ) { folders, foldersWithoutAccess, contents ->
       withContext(Dispatchers.IO) {
         val withAccess = folders.flatMap { (folderType, folders) ->
           folders.map { (documentFile, uri) ->
@@ -61,17 +67,23 @@ class FolderPickerViewModel(
               name = documentFile.nameWithoutExtension(),
               id = uri,
               folderType = folderType,
+              bookCount =
+                if (folderType == FolderType.Auto) {
+                  documentFile.findBooks { contents[it.uri] ?: it.guessContent() }.size
+                } else {
+                  0
+                },
             )
           }
         }
-        // right after access is allowed again, the two flows can disagree for a moment
+        // guard: right after access is allowed again, the two flows can disagree for a moment
         val uris = withAccess.map { it.id }.toSet()
         val withoutAccess =
           foldersWithoutAccess
             .flatMap { (folderType, uris) ->
               uris.map { uri ->
                 FolderPickerViewState.Item(
-                  // the folder can't be asked for its name without access
+                  // platform: the folder can't be asked for its name without access
                   name = uri.nameFromPath(),
                   id = uri,
                   folderType = folderType,
@@ -101,11 +113,15 @@ class FolderPickerViewModel(
 
   internal fun changeType(item: FolderPickerViewState.Item) {
     navigator.goTo(
-      Destination.SelectFolderType(
-        uri = item.id,
-        origin = Origin.Default,
-        currentType = item.folderType,
-      ),
+      if (item.folderType == FolderType.Auto) {
+        Destination.FindBooks(uri = item.id, origin = Origin.Default, added = true)
+      } else {
+        Destination.SelectFolderType(
+          uri = item.id,
+          origin = Origin.Default,
+          currentType = item.folderType,
+        )
+      },
     )
   }
 
@@ -128,13 +144,18 @@ class FolderPickerViewModel(
       audiobookFolders.add(pickedUri, folderType)
       mediaScanTrigger.scan(restartIfScanning = true)
     } else {
-      // another folder can hold its books differently, so its type is chosen again
-      navigator.goTo(Destination.SelectFolderType(uri = pickedUri, origin = Origin.Default))
+      // product: another folder can hold its books differently, so its books are found again
+      navigator.goTo(
+        if (folderType == FolderType.Auto) {
+          Destination.FindBooks(uri = pickedUri, origin = Origin.Default)
+        } else {
+          Destination.SelectFolderType(uri = pickedUri, origin = Origin.Default)
+        },
+      )
     }
   }
 
   private companion object {
-    // made up folders, each with its own uri, as the uri tells them apart
     val kioskModeItems =
       listOf(
         FolderPickerViewState.Item(

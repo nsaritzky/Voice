@@ -12,13 +12,9 @@ internal data class EditBookBottomSheetState(
   val book: BookOverviewItemViewState,
   val category: BookCategory,
   val items: List<BottomSheetItem>,
-  /** Where the book comes from, set once books can come from a server as well. */
   val source: BookSource? = null,
-  /** How far the download of a server book got, null for a book on the device. */
   val download: BookDownloadState? = null,
-  /** The size of the files of a server book, or 0 when the server didn't tell. */
   val bookSize: Long = 0,
-  /** Whether a download asks for notifications first, so its progress shows. */
   val askForNotifications: Boolean = false,
 )
 
@@ -43,6 +39,7 @@ enum class BottomSheetItem(
   Edit(StringsR.string.common_action_edit, UiR.drawable.ic_edit),
   InternetCover(StringsR.string.book_edit_cover_internet, UiR.drawable.ic_image_search),
   FileCover(StringsR.string.book_edit_cover_file, UiR.drawable.ic_image),
+  SplitOrJoin(StringsR.string.book_split_or_join, UiR.drawable.ic_folder),
   Hide(StringsR.string.book_hide, UiR.drawable.ic_visibility_off),
   Show(StringsR.string.book_show, UiR.drawable.ic_visibility),
   Select(StringsR.string.book_select, UiR.drawable.ic_check_circle),

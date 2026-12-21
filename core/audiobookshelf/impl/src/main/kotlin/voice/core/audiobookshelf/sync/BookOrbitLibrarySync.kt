@@ -50,7 +50,8 @@ internal class BookOrbitLibrarySync(
         .mapNotNull { it.toLongOrNull() }
         .flatMap { libraryId -> allBooks(api, libraryId) }
     val items = cards.filter { it.status != "missing" }
-    // the server flags books whose files it can't reach right now, their books stay as they are
+    // format: the server flags books whose files it can't reach right now, their books stay as they
+    // are
     val flagged =
       cards
         .filter { it.status == "missing" }
@@ -76,7 +77,8 @@ internal class BookOrbitLibrarySync(
       BookOrbitIds.bookId(account.instanceKey, card.id) to card.libraryId?.toString()
     }
     val remote = contentRepo.all().filter { it.id.isRemote }
-    // a backup leaves out the cover files of older versions, the cover then loads from the server
+    // compat: a backup leaves out the cover files of older versions, the cover then loads from the
+    // server
     val missingCovers = remote.filter { it.metadata.cover?.exists() == false }.map { it.id }.toSet()
     fun BookContent.synced(): BookContent {
       val active = if (id in flagged) isActive else id in onServer
@@ -111,7 +113,8 @@ internal class BookOrbitLibrarySync(
               ),
           )
         } catch (e: HttpException) {
-          // a library that was deleted or that the user can't see anymore has no books for Voice
+          // format: a library that was deleted or that the user can't see anymore has no books for
+          // Voice
           if (e.code() == 404 || e.code() == 403) {
             Logger.d("A selected library is gone: HTTP ${e.code()}")
             return emptyList()
@@ -141,7 +144,7 @@ internal class BookOrbitLibrarySync(
         try {
           api.manifest(item.id)
         } catch (e: HttpException) {
-          // the book lost its audio files
+          // format: the book lost its audio files
           if (e.code() == 404) return@forEach
           throw e
         }
@@ -186,7 +189,7 @@ internal class BookOrbitLibrarySync(
             } ?: current
           }
           existing.metadata.cover?.delete()
-          // the books point at the new files right away, their bookmarks have to follow
+          // guard: the books point at the new files right away, their bookmarks have to follow
           moveBookmarks(bookmarkRepo, existing, previousChapters, chapters)
         }
       }

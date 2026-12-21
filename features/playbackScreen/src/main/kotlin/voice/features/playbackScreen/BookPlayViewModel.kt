@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
 import dev.zacsweers.metro.AssistedInject
@@ -85,6 +86,7 @@ class BookPlayViewModel(
   private val clock: Clock,
   private val serverLibrary: ServerLibrary,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
+  private val playerTimesStore: PlayerTimesStore,
   private val analytics: Analytics,
   @Assisted private val bookId: BookId,
 ) {
@@ -99,7 +101,7 @@ class BookPlayViewModel(
     field = mutableStateOf<BookPlayDialogViewState?>(null)
 
   init {
-    // a playing book goes on, only an idle player switches to the opened book
+    // product: a playing book goes on, only an idle player switches to the opened book
     inOrder {
       if (playStateManager.playState !is PlayStateManager.PlayState.Playing) {
         selectBook()
@@ -113,6 +115,8 @@ class BookPlayViewModel(
     if (kioskMode) return kioskModeViewState()
 
     val defaultSpeed = remember { lastPlaybackSpeedStore.data }.collectAsState(initial = null).value
+    val times =
+      remember { playerTimesStore.data }.collectAsState(initial = null).value ?: return null
     val persistedBook =
       remember(bookId) {
           bookRepository.flow(bookId).filterNotNull()
@@ -122,7 +126,9 @@ class BookPlayViewModel(
         ?.withDefaultSpeed { defaultSpeed ?: return null } ?: return null
 
     val livePlaybackState =
-      remember(bookId) { player.livePlaybackStateFlow(bookId) }.collectAsState(null).value
+      remember(bookId) { player.livePlaybackStateFlow(bookId) }
+        .collectAsStateWithLifecycle(null)
+        .value
     val managerPlayState by remember {
       playStateManager.playStateFlow
     }
@@ -157,7 +163,7 @@ class BookPlayViewModel(
     }
       .collectAsState(initial = emptySet())
       .value
-    // a book counts as completed in its last seconds, and a pause there would rewind it
+    // guard: a book counts as completed in its last seconds, and a pause there would rewind it
     val nextBook =
       if (book.category == BookCategory.FINISHED && !isPlaying) {
         remember {
@@ -203,6 +209,7 @@ class BookPlayViewModel(
             unavailable = next.id in unavailableBooks,
           )
         },
+      times = times,
     )
   }
 
@@ -252,6 +259,10 @@ class BookPlayViewModel(
       skipAmount = DEFAULT_SKIP_AMOUNT,
       jumpBack = null,
     )
+  }
+
+  fun onTimesChange(change: (PlayerTimes) -> PlayerTimes) {
+    scope.launch { playerTimesStore.updateData(change) }
   }
 
   fun dismissDialog() {
@@ -330,7 +341,7 @@ class BookPlayViewModel(
     inOrder {
       val startsPlaying = playStateManager.playState != PlayStateManager.PlayState.Playing(bookId)
       val switched = selectBook()
-      // a toggle could pause, if it runs before the other book is paused
+      // guard: a toggle could pause, if it runs before the other book is paused
       if (switched) player.play() else player.playPause()
       if (startsPlaying) {
         scope.launch {
@@ -472,7 +483,6 @@ class BookPlayViewModel(
     historyRecorder.clearJump(jump)
   }
 
-  /** The jump the pill with [id] was showing, unless a newer jump replaced it. */
   private fun jump(id: Long): Jump? =
     historyRecorder.lastJump.value?.takeIf { it.at.toEpochMilliseconds() == id }
 
@@ -519,7 +529,7 @@ class BookPlayViewModel(
     return currentBookResolver.book(bookId)
   }
 
-  // while the book switches, a later tap must not reach the player first
+  // order: while the book switches, a later tap must not reach the player first
   private fun inOrder(action: suspend () -> Unit) {
     scope.launch {
       selection.withLock { action() }

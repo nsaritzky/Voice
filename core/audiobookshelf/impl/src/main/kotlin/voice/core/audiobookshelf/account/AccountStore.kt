@@ -43,7 +43,6 @@ internal data class Account(
   val libraryIds: List<String>,
   val libraryNames: Map<String, String> = emptyMap(),
   val serverVersion: String,
-  /** The server no longer accepts the tokens, so the listener has to sign in again. */
   val needsLogin: Boolean = false,
   val kind: ServerKind = ServerKind.Audiobookshelf,
   val instanceId: String? = null,
@@ -57,15 +56,13 @@ internal val Account.instanceKey: String
 @Serializable
 internal data class Preferences(
   val downloadOverMobileData: Boolean = false,
-  /** Tells the server which listening sessions came from this device. */
   val deviceId: String? = null,
-  /** Voice asks for notifications once, at the first download. */
   val askedForNotifications: Boolean = false,
 )
 
 /**
- * What Voice last agreed on with the server for a book. A local position that moved away from it
- * was played on this device, a newer [serverLastUpdate] means another device listened.
+ * guard: What Voice last agreed on with the server for a book. A local position that moved away
+ * from it was played on this device, a newer [serverLastUpdate] means another device listened.
  */
 @Serializable
 internal data class SyncedProgress(
@@ -151,8 +148,9 @@ internal class BookOrbitBooksStore(store: DataStore<Map<String, BookOrbitStoredB
 }
 
 /**
- * The bookmarks both sides had at the last sync, with their titles. A bookmark that is missing on
- * one side was deleted there when it is in here, and is new on the other side when it isn't.
+ * guard: The bookmarks both sides had at the last sync, with their titles. A bookmark that is
+ * missing on one side was deleted there when it is in here, and is new on the other side when it
+ * isn't.
  */
 @SingleIn(AppScope::class)
 internal class SyncedBookmarksStore(store: DataStore<Map<String, String>>) :

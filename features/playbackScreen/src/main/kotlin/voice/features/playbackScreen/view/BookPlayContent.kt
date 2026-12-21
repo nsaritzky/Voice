@@ -46,6 +46,7 @@ import voice.core.ui.bookText
 import voice.core.ui.entrance
 import voice.core.ui.rememberEntranceState
 import voice.features.playbackScreen.BookPlayViewState
+import voice.features.playbackScreen.PlayerTimes
 
 @Composable
 internal fun BookPlayContent(
@@ -73,6 +74,7 @@ internal fun BookPlayContent(
   onJumpBack: (id: Long) -> Unit,
   onJumpBackExpire: (id: Long) -> Unit,
   onUpNextClick: (BookId) -> Unit,
+  onTimesChange: ((PlayerTimes) -> PlayerTimes) -> Unit,
 ) {
   val entrance = rememberEntranceState()
   val cover: @Composable (Modifier) -> Unit = { modifier ->
@@ -93,11 +95,12 @@ internal fun BookPlayContent(
     MediaControlsDirection {
       BookProgress(
         viewState = viewState,
+        onTimesChange = onTimesChange,
         modifier = Modifier.fillMaxWidth().entrance(entrance, 1),
       )
     }
   }
-  // with a single chapter, the seek bar already spans the whole book
+  // product: with a single chapter, the seek bar already spans the whole book
   val showBookProgress = viewState.chapterCount > 1
   val percentFormat = remember { NumberFormat.getPercentInstance() }
   val title: @Composable () -> Unit = {
@@ -110,7 +113,7 @@ internal fun BookPlayContent(
   }
   val control: @Composable (Control) -> Unit = { control ->
     when (control) {
-      // side by side, these go under the cover, so phones in landscape fit the controls
+      // ux: side by side, these go under the cover, so phones in landscape fit the controls
       Control.Title -> if (!sideBySide) title()
       Control.BookProgress -> if (!sideBySide && showBookProgress) bookProgress()
       Control.Chapter ->
@@ -137,11 +140,16 @@ internal fun BookPlayContent(
             onSeek = onSeek,
             jumpBack = viewState.jumpBack,
             unavailable = viewState.unavailable,
+            speed = if (showBookProgress) 1F else viewState.playbackSpeed,
             bookPercent =
               if (showBookProgress) null
               else percentFormat.format(viewState.bookProgress.toDouble()),
             onJumpBack = onJumpBack,
             onJumpBackExpire = onJumpBackExpire,
+            showLength = viewState.times.seekBarLength,
+            onShowLengthChange = {
+              onTimesChange { times -> times.copy(seekBarLength = it) }
+            },
             modifier = Modifier.fillMaxWidth().entrance(entrance, 3),
           )
         }
@@ -152,7 +160,7 @@ internal fun BookPlayContent(
           enter = fadeIn() + expandVertically(),
           exit = fadeOut() + shrinkVertically(),
         ) {
-          // while the card leaves, it keeps the book it showed
+          // ux: while the card leaves, it keeps the book it showed
           val upNext = transition.targetState ?: transition.currentState
           if (upNext != null) {
             UpNextCard(
@@ -163,7 +171,7 @@ internal fun BookPlayContent(
           }
         }
       }
-      // ControlsLayout picks the height, and the play button fills it. Reading it with
+      // platform: ControlsLayout picks the height, and the play button fills it. Reading it with
       // BoxWithConstraints instead
       // would keep the shared play button from flying in when the player opens.
       Control.Transport ->
@@ -190,7 +198,7 @@ internal fun BookPlayContent(
           onBookmarkLongClick = onBookmarkLongClick,
           onSkipSilenceClick = onSkipSilenceClick,
           onVolumeBoostClick = onVolumeBoostClick,
-          // with labels the toolbar may get wider than the padded column on narrow phones
+          // ux: with labels the toolbar may get wider than the padded column on narrow phones
           modifier = Modifier.wrapContentWidth(unbounded = true).entrance(entrance, 4),
         )
     }
@@ -208,7 +216,7 @@ internal fun BookPlayContent(
         Row(Modifier.fillMaxWidth()) {
           CloseButton(onClick = onCloseClick)
           Spacer(Modifier.weight(1F))
-          // the chapter switcher is the first to go when the window gets short
+          // ux: the chapter switcher is the first to go when the window gets short
           if (viewState.showPreviousNextButtons) {
             ChaptersButton(onClick = onCurrentChapterClick)
           }
@@ -252,7 +260,7 @@ internal fun BookPlayContent(
   }
 }
 
-/** The controls in the order they are stacked. */
+/** order: The controls in the order they are stacked. */
 private enum class Control(
   val gapAbove: Dp,
   val compactGapAbove: Dp,
@@ -266,7 +274,7 @@ private enum class Control(
   Toolbar(20.dp, 12.dp),
 }
 
-/** When the height runs out, the controls give way from the end of this list. */
+/** ux: When the height runs out, the controls give way from the end of this list. */
 private val CONTROL_PRIORITY =
   listOf(
     Control.Transport,
@@ -279,8 +287,9 @@ private val CONTROL_PRIORITY =
   )
 
 /**
- * Stacks the controls. When the height runs out, whole controls are left out in [CONTROL_PRIORITY]
- * order, so transport stays on screen and nothing that's shown is cut off or scrolled away.
+ * ux: Stacks the controls. When the height runs out, whole controls are left out in
+ * [CONTROL_PRIORITY] order, so transport stays on screen and nothing that's shown is cut off or
+ * scrolled away.
  *
  * With a [cover], the controls sit at the bottom and the cover takes the height above them. When
  * that's less than [MIN_COVER_HEIGHT], the controls turn compact first, and if that's not enough,
@@ -306,7 +315,7 @@ private fun ControlsLayout(
         .zip(slots.drop(1))
         .mapNotNull { (control, measurables) -> measurables.firstOrNull()?.let { control to it } }
         .toMap()
-    // transport is measured once its size is decided
+    // order: transport is measured once its size is decided
     val placeables =
       measurables
         .filterKeys { it != Control.Transport }
@@ -319,7 +328,7 @@ private fun ControlsLayout(
       control: Control,
       compact: Boolean,
     ): Int = (if (compact) control.compactGapAbove else control.gapAbove).roundToPx()
-    // the card's height animates, so the choices below take its full height, and only the stack
+    // ux: the card's height animates, so the choices below take its full height, and only the stack
     // follows the animation
     val fullCardHeight = measurables[Control.UpNext]?.maxIntrinsicHeight(width)
     fun heightOf(
@@ -343,7 +352,7 @@ private fun ControlsLayout(
           .sorted(),
         compact = true,
       ) <= height
-    // the card is tall, and when it can't show, the other controls stay as they are without it
+    // ux: the card is tall, and when it can't show, the other controls stay as they are without it
     val all = measurables.keys.filter { it != Control.UpNext || cardFits }.sorted()
     val minCover = MIN_COVER_HEIGHT.roundToPx()
     val compact =
@@ -354,7 +363,7 @@ private fun ControlsLayout(
       shown = emptyList()
       for (control in CONTROL_PRIORITY.filter { it in all }) {
         val more = (shown + control).sorted()
-        // transport stays, even when it doesn't fit
+        // ux: transport stays, even when it doesn't fit
         if (shown.isNotEmpty() && heightOf(more, compact) > height) break
         shown = more
       }
@@ -415,8 +424,8 @@ private fun TitleBlock(
 }
 
 /**
- * Media controls aren't mirrored in right to left layouts: like on a tape, playback runs from left
- * to right, so the timelines, chapter controls and transport controls stay in that order.
+ * ux: Media controls aren't mirrored in right to left layouts: like on a tape, playback runs from
+ * left to right, so the timelines, chapter controls and transport controls stay in that order.
  */
 @Composable
 private fun MediaControlsDirection(content: @Composable () -> Unit) {

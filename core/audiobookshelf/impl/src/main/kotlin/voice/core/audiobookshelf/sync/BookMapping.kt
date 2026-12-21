@@ -15,21 +15,24 @@ import voice.core.data.ChapterId
 import voice.core.data.MarkData
 import voice.core.data.repo.BookmarkRepo
 
-// the durations of the tracks and the chapters don't line up to the millisecond
+// format: the durations of the tracks and the chapters don't line up to the millisecond
 private const val BOUNDARY_TOLERANCE_SECONDS = 0.5
 
-internal fun AbsLibraryItem.chapters(): List<Chapter> {
+// guard: null when the server couldn't read a file of the book, Voice can't play it then
+internal fun AbsLibraryItem.chapters(): List<Chapter>? {
   val bookChapters = media.chapters.orEmpty().sortedBy { it.start }
   return media.tracks
     .orEmpty()
     .sortedBy { it.index }
     .map { track ->
-      val marks = track.marks(bookChapters)
+      val ino = track.ino ?: return null
+      val duration = track.duration ?: return null
+      val marks = track.marks(duration, bookChapters)
       Chapter(
-        id = AudiobookshelfIds.chapterId(itemId = id, trackIndex = track.index, ino = track.ino),
+        id = AudiobookshelfIds.chapterId(itemId = id, trackIndex = track.index, ino = ino),
         name = marks.singleOrNull()?.name?.takeIf { it.isNotBlank() } ?: track.name(),
-        duration = (track.duration * 1000).roundToLong().coerceAtLeast(1),
-        // tells the sync whether the item changed since it was stored
+        duration = (duration * 1000).roundToLong().coerceAtLeast(1),
+        // mirror: [LibrarySync.sync] compares it with updatedAt to find the changed items
         fileLastModified = Instant.fromEpochMilliseconds(updatedAt),
         fileSize = track.metadata?.size ?: 0L,
         markData = marks,
@@ -37,7 +40,10 @@ internal fun AbsLibraryItem.chapters(): List<Chapter> {
     }
 }
 
-private fun AbsTrack.marks(bookChapters: List<AbsChapter>): List<MarkData> {
+private fun AbsTrack.marks(
+  duration: Double,
+  bookChapters: List<AbsChapter>,
+): List<MarkData> {
   val trackStart = startOffset
   val trackEnd = startOffset + duration
   val running = bookChapters.lastOrNull { it.start <= trackStart + BOUNDARY_TOLERANCE_SECONDS }
@@ -78,7 +84,7 @@ internal fun AbsLibraryItem.toBookContent(
       if (content.currentChapter in chapterIds) {
         BookPosition(content.currentChapter, content.positionInChapter)
       } else {
-        // the server replaced the files, the place in the book stays
+        // guard: the server replaced the files, the place in the book stays
         previousChapters
           .positionInBook(content.currentChapter, content.positionInChapter)
           ?.let(chapters::positionAt)
@@ -120,8 +126,8 @@ internal fun AbsLibraryItem.toBookContent(
   )
 }
 
-// the server puts a series it just got last, so the one a listener gave the book stays while the
-// server has it.
+// format: the server puts a series it just got last, so the one a listener gave the book stays
+// while the server has it.
 // The server matches series names ignoring case and keeps the spelling it had.
 internal fun List<AbsSeries>.shown(current: String?): AbsSeries? {
   return firstOrNull { it.name.equals(current, ignoreCase = true) } ?: firstOrNull()
@@ -153,13 +159,15 @@ internal fun List<Chapter>.positionInBook(
   return takeWhile { it.id != chapterId }.sumOf { it.duration } + positionInChapter
 }
 
-// the server's line, as it resets a finished book to its start when it's told the book isn't
-// finished
+// format: the server's line, as it resets a finished book to its start when it's told the book
+// isn't finished
 internal const val FINISHED_REMAINING_MS = 10_000L
 
 internal val Book.isFinished: Boolean
   get() = position > 0 && duration - position < FINISHED_REMAINING_MS
 
+// guard: bookmarks point into a file, and the server can replace the files of a book while the
+// places in it stay
 internal suspend fun moveBookmarks(
   bookmarkRepo: BookmarkRepo,
   existing: BookContent,

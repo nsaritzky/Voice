@@ -95,11 +95,12 @@ private val EditItems =
     BottomSheetItem.Edit,
     BottomSheetItem.InternetCover,
     BottomSheetItem.FileCover,
+    BottomSheetItem.SplitOrJoin,
     BottomSheetItem.Hide,
     BottomSheetItem.Show,
   )
 
-/** The order a book moves through, so the picker reads like a timeline. */
+/** product: The order a book moves through, so the picker reads like a timeline. */
 private val StatusOrder =
   listOf(
     BookCategory.NOT_STARTED,
@@ -403,8 +404,8 @@ private fun StatusTile(
           scaleY = pressScale * squish.value
         }
         .background(tileColor, MaterialTheme.shapes.largeIncreased)
-        // unclipped, so the confetti of a finished book can fly beyond the tile. The squish is the
-        // feedback.
+        // ux: unclipped, so the confetti of a finished book can fly beyond the tile. The squish is
+        // the feedback.
         .selectable(
           selected = selected,
           interactionSource = interactionSource,
@@ -483,6 +484,8 @@ internal fun BottomSheetItem.style(): ActionStyle {
       ActionStyle(MaterialShapes.Ghostish, colors.secondaryContainer, colors.onSecondaryContainer)
     BottomSheetItem.Select ->
       ActionStyle(MaterialShapes.Clover8Leaf, colors.primaryContainer, colors.onPrimaryContainer)
+    BottomSheetItem.SplitOrJoin ->
+      ActionStyle(MaterialShapes.Flower, colors.tertiaryContainer, colors.onTertiaryContainer)
     BottomSheetItem.DeleteBook ->
       ActionStyle(MaterialShapes.Cookie9Sided, colors.errorContainer, colors.onErrorContainer)
     BottomSheetItem.Download,
@@ -491,7 +494,6 @@ internal fun BottomSheetItem.style(): ActionStyle {
       ActionStyle(MaterialShapes.Sunny, colors.primaryContainer, colors.onPrimaryContainer)
     BottomSheetItem.RemoveDownload ->
       ActionStyle(MaterialShapes.Sunny, colors.surfaceContainerHighest, colors.onSurfaceVariant)
-    // the shapes and colors of the status picker
     BottomSheetItem.BookCategoryMarkAsNotStarted ->
       ActionStyle(
         MaterialShapes.Cookie6Sided,

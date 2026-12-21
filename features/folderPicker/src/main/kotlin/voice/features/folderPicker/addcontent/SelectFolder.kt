@@ -24,8 +24,7 @@ import voice.navigation.Origin
 internal fun SelectFolder(
   onBack: () -> Unit,
   onAdd: (FileTypeSelection, Uri) -> Unit,
-  /** Null while connecting a server isn't available. */
-  onConnectAudiobookshelf: (() -> Unit)?,
+  onConnectAudiobookshelf: () -> Unit,
   onFolderPickerCancel: () -> Unit,
   onHelpAnswer: (FolderHelpAnswer) -> Unit,
   onOpenLibriVox: () -> Unit,
@@ -37,7 +36,6 @@ internal fun SelectFolder(
   var helpAnswer by rememberSaveable { mutableStateOf<FolderHelpAnswer?>(null) }
   OnboardingScaffold(
     modifier = modifier,
-    // outside of the onboarding there are no steps to count
     step =
       when (origin) {
         Origin.Default -> null

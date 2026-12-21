@@ -26,7 +26,7 @@ import voice.core.audiobookshelf.http.AudiobookshelfHttp
 import voice.core.audiobookshelf.http.HEADER_AUTHENTIK_AUTHORIZE
 import voice.core.logging.api.Logger
 
-/** The oldest Audiobookshelf server with the login that hands out refresh tokens. */
+/** format: The oldest Audiobookshelf server with the login that hands out refresh tokens. */
 private val MINIMUM_SERVER_VERSION = listOf(2, 26, 0)
 
 private const val BOOKORBIT_IDENTITY_PATH = "api/v1/server-identity"
@@ -46,21 +46,22 @@ internal class ServerFinder(private val http: AudiobookshelfHttp) {
   ): FindServerResult =
     withContext(Dispatchers.IO) {
       var certificateNotTrusted = false
-      // a host that can't be reached won't answer on another path either, which saves waiting for
-      // every timeout
+      // perf: a host that can't be reached won't answer on another path either, which saves waiting
+      // for every timeout
       val unreachableOrigins = mutableSetOf<String>()
       for (url in serverUrlCandidates(address)) {
         val httpUrl = url.toHttpUrlOrNull() ?: continue
         val origin = "${httpUrl.scheme}://${httpUrl.host}:${httpUrl.port}"
         if (origin in unreachableOrigins) continue
-        // a server out on the internet with a certificate problem doesn't get the password without
-        // encryption
+        // guard: a server out on the internet with a certificate problem doesn't get the password
+        // without encryption
         if (certificateNotTrusted && !httpUrl.isHttps && !isLocalHost(httpUrl.host)) continue
         val statusResponse =
           try {
             http.discoveryApi(url).status()
           } catch (e: SSLException) {
-            // https against a port that only speaks http fails too, that is no certificate problem
+            // platform: https against a port that only speaks http fails too, that is no
+            // certificate problem
             if (e.isCertificateProblem()) certificateNotTrusted = true
             unreachableOrigins += origin
             continue
@@ -84,7 +85,7 @@ internal class ServerFinder(private val http: AudiobookshelfHttp) {
           val version = status.serverVersion.orEmpty()
           if (!version.isAtLeast(MINIMUM_SERVER_VERSION))
             return@withContext FindServerResult.TooOld(version)
-          // a server that redirects, like from http to https, lives where the redirect ends
+          // format: a server that redirects, like from http to https, lives where the redirect ends
           val finalUrl = successfulStatus.raw().request.url
           if (httpUrl.isHttps && !finalUrl.isHttps && !isLocalHost(finalUrl.host)) {
             Logger.d("A server candidate redirects from https to http, skipping it")

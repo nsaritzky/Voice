@@ -1,22 +1,25 @@
 package voice.features.bookOverview.series
 
-import app.cash.molecule.RecompositionMode
-import app.cash.molecule.launchMolecule
 import app.cash.turbine.ReceiveTurbine
 import app.cash.turbine.test
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import io.mockk.verifyOrder
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import voice.core.audiobookshelf.download.BookDownloadState
 import voice.core.common.DispatcherProvider
 import voice.core.data.Book
@@ -29,12 +32,23 @@ import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
 import voice.features.bookOverview.MemoryDataStore
 import voice.features.bookOverview.book
+import voice.features.bookOverview.launchStartedMolecule
 import voice.features.bookOverview.overview.DownloadBadge
 import voice.features.bookOverview.overview.toItemViewState
 import voice.navigation.Destination
 import voice.navigation.Navigator
 
 class SeriesViewModelTest {
+
+  @BeforeTest
+  fun setMainDispatcher() {
+    Dispatchers.setMain(UnconfinedTestDispatcher())
+  }
+
+  @AfterTest
+  fun resetMainDispatcher() {
+    Dispatchers.resetMain()
+  }
 
   private val testDispatcher = UnconfinedTestDispatcher()
   private val dispatcherProvider =
@@ -92,7 +106,6 @@ class SeriesViewModelTest {
     downloads.value = mapOf(second.id to BookDownloadState.Failed)
 
     testState {
-      // the server's states arrive after the books
       awaitItem()
       val rows = awaitItem()!!.books.map { it.book }
       assertEquals(expected = listOf(true, false), actual = rows.map { it.unavailable })
@@ -197,7 +210,6 @@ class SeriesViewModelTest {
     every { playerController.livePlaybackStateFlow(book.id) } returns flowOf(livePlaybackState)
 
     testState() {
-      // the live position arrives after the stored one
       awaitItem()
       val row = awaitItem()!!.books.single { it.book.id == book.id }
       assertEquals(
@@ -283,11 +295,10 @@ class SeriesViewModelTest {
   ) {
     val viewModel = viewModel()
     backgroundScope
-      .launchMolecule(RecompositionMode.Immediate) {
+      .launchStartedMolecule {
         viewModel.viewState()
       }
       .test {
-        // the books are still loading
         assertEquals(expected = null, actual = awaitItem())
         validate()
       }

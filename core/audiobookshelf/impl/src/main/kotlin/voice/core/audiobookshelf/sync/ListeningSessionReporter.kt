@@ -46,9 +46,9 @@ private val REPORT_INTERVAL = 30.seconds
 private val CLOSE_AFTER_PAUSE = 10.minutes
 
 /**
- * Tells the server what is played, the way its own apps do: a listening session per stretch of
- * listening, synced while playing. That keeps the progress current on the other devices and fills
- * the listening stats of the server. Without a connection the progress is sent later by the
+ * format: Tells the server what is played, the way its own apps do: a listening session per stretch
+ * of listening, synced while playing. That keeps the progress current on the other devices and
+ * fills the listening stats of the server. Without a connection the progress is sent later by the
  * [ProgressSync].
  */
 @SingleIn(AppScope::class)
@@ -98,7 +98,7 @@ internal class ListeningSessionReporter(
             } finally {
               withContext(NonCancellable) {
                 val listenedMs = SystemClock.elapsedRealtime() - reportedAt
-                // the position of the pause is written a moment after the pause itself
+                // order: the position of the pause is written a moment after the pause itself
                 delay(500.milliseconds)
                 report(bookId, listenedMs)
               }
@@ -118,7 +118,7 @@ internal class ListeningSessionReporter(
     val account = accountStore.data.first()?.takeUnless { it.needsLogin } ?: return@withLock
     if (account.kind != ServerKind.Audiobookshelf) return@withLock
     val stored = bookRepository.get(bookId) ?: return@withLock
-    // the stored position lags behind while the book plays
+    // guard: the stored position lags behind while the book plays
     val book = playerController.livePlaybackState(bookId)?.let(stored::overlay) ?: stored
     val itemId = bookId.itemId ?: return@withLock
     val api = http.authenticatedApi(account.serverUrl)
@@ -139,7 +139,7 @@ internal class ListeningSessionReporter(
         progressSync.markSent(book)
         return@withLock
       }
-      // the server forgets sessions when it restarts
+      // format: the server forgets sessions when it restarts
       if (response.code() == 404) session = null
       Logger.w("Could not sync the listening session: ${response.code()}")
     } catch (_: IOException) {} catch (e: HttpException) {
@@ -150,7 +150,7 @@ internal class ListeningSessionReporter(
     @Suppress("RETURN_VALUE_NOT_USED") progressSync.push(account, bookId)
   }
 
-  // the last report already sent the position, and by now another device may have moved on
+  // guard: the last report already sent the position, and by now another device may have moved on
   private suspend fun close() = mutex.withLock {
     val closing = session ?: return@withLock
     session = null

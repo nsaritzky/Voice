@@ -24,37 +24,17 @@ internal class MediaScanner(
   private val deviceHasPermissionBug: DeviceHasStoragePermissionBug,
   private val progressCarryOver: ProgressCarryOver,
   private val chapterRepo: ChapterRepo,
+  private val bookFinder: BookFinder,
 ) {
 
   suspend fun scan(folders: Map<FolderType, List<CachedDocumentFile>>) {
-    val files = folders.flatMap { (folderType, files) ->
-      when (folderType) {
-        FolderType.SingleFile,
-        FolderType.SingleFolder -> {
-          files
-        }
-        FolderType.Root -> {
-          files.flatMap { file ->
-            file.children
-          }
-        }
-        FolderType.Author -> {
-          files.flatMap { folder ->
-            folder.children.flatMap { author ->
-              if (author.isFile) {
-                listOf(author)
-              } else {
-                author.children
-              }
-            }
-          }
-        }
-      }
+    val books = folders.flatMap { (folderType, files) ->
+      files.flatMap { bookFinder.books(folderType, it) }
     }
 
-    val bookIds = files.map { BookId(it.uri) }
-    // before the books found again become active, so they can be told apart from the books still in
-    // the library
+    val bookIds = books.map { BookId(it.file.uri) }
+    // order: before the books found again become active, so they can be told apart from the books
+    // still in the library
     val previousBooks =
       PreviousBooks(
         library = contentRepo.all().filterNot { it.id.isRemote },
@@ -73,8 +53,8 @@ internal class MediaScanner(
 
     val parallelBooks = Semaphore(5)
     coroutineScope {
-      files.forEach { file ->
-        launch { parallelBooks.withPermit { scan(file, previousBooks) } }
+      books.forEach { book ->
+        launch { parallelBooks.withPermit { scan(book, previousBooks) } }
       }
     }
   }
@@ -88,14 +68,15 @@ internal class MediaScanner(
   }
 
   private suspend fun scan(
-    file: CachedDocumentFile,
+    book: FoundBook,
     previousBooks: PreviousBooks,
   ) {
+    val file = book.file
     val parseResult = chapterParser.parse(file)
     val chapters = parseResult.chapters
     if (chapters.isEmpty()) {
-      // the folder of a book can stay behind without its audio files, like after a deletion that
-      // stopped halfway
+      // guard: the folder of a book can stay behind without its audio files, like after a deletion
+      // that stopped halfway
       val content = contentRepo.get(BookId(file.uri))
       if (content?.isActive == true) contentRepo.put(content.copy(isActive = false))
       return
@@ -110,7 +91,7 @@ internal class MediaScanner(
       return
     }
 
-    val content = bookParser.parseAndStore(chapters, file, parseResult.firstChapterMetadata)
+    val content = bookParser.parseAndStore(chapters, book, parseResult.firstChapterMetadata)
 
     val currentChapterGone = content.currentChapter !in chapterIds
     val currentChapter = if (currentChapterGone) chapterIds.first() else content.currentChapter

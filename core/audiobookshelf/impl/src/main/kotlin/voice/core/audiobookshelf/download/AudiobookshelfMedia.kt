@@ -28,9 +28,9 @@ import voice.core.audiobookshelf.trackRef
 import voice.core.playback.di.RemoteMediaDataSource
 
 /**
- * The audio of server books. Their chapters point to `abs://` ids, which only turn into urls on the
- * server when the audio is fetched. Downloads live in a cache keyed by those ids, so a downloaded
- * book plays from the device no matter where the server is.
+ * compat: The audio of server books. Their chapters point to `abs://` ids, which only turn into
+ * urls on the server when the audio is fetched. Downloads live in a cache keyed by those ids, so a
+ * downloaded book plays from the device no matter where the server is.
  */
 @SingleIn(AppScope::class)
 @Inject
@@ -42,7 +42,7 @@ internal class AudiobookshelfMedia(
 
   val databaseProvider = StandaloneDatabaseProvider(context)
 
-  // no backup: downloads are large and come back from the server
+  // perf: no backup: downloads are large and come back from the server
   val cache =
     SimpleCache(
       File(context.noBackupFilesDir, "audiobookshelf/downloads"),
@@ -78,8 +78,8 @@ internal class AudiobookshelfMedia(
     }
 
   /**
-   * Plays what was downloaded and streams the rest. Streaming doesn't write to the cache, which
-   * only holds what the listener chose to download.
+   * product: Plays what was downloaded and streams the rest. Streaming doesn't write to the cache,
+   * which only holds what the listener chose to download.
    */
   val playbackDataSourceFactory: DataSource.Factory =
     CacheDataSource.Factory()

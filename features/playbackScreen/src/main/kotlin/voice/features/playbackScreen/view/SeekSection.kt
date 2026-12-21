@@ -2,6 +2,8 @@
 
 package voice.features.playbackScreen.view
 
+import android.text.BidiFormatter
+import android.text.TextDirectionHeuristics
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
@@ -32,7 +34,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -65,8 +66,10 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import java.text.DecimalFormat
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.min
@@ -86,11 +89,6 @@ import voice.features.playbackScreen.BookPlayViewState
 private val HorizontalInset = 12.dp
 private val AccessibilitySeekStep = 30.seconds
 
-/**
- * Seek bar for the current chapter: a wave that ripples while audio plays and flattens when paused
- * or grabbed. Dragging pops up a bubble with the target time. Tap the right label to toggle between
- * remaining and total time. After a big jump, a pill between the labels offers the way back.
- */
 @Composable
 internal fun SeekSection(
   playedTime: Duration,
@@ -104,6 +102,9 @@ internal fun SeekSection(
   modifier: Modifier = Modifier,
   unavailable: Boolean = false,
   bookPercent: String? = null,
+  speed: Float = 1F,
+  showLength: Boolean = false,
+  onShowLengthChange: (Boolean) -> Unit = {},
 ) {
   var dragFraction by remember { mutableStateOf<Float?>(null) }
   var pendingFraction by remember { mutableStateOf<Float?>(null) }
@@ -123,11 +124,11 @@ internal fun SeekSection(
   val shownFraction = dragFraction ?: pendingFraction ?: progress
   val shownTime = duration * shownFraction.toDouble()
   val dragging = dragFraction != null
-  var showRemaining by rememberSaveable { mutableStateOf(true) }
+  val speedFormat = remember { DecimalFormat("0.0#") }
   val shownTimeText = formatTime(shownTime.inWholeMilliseconds, duration.inWholeMilliseconds)
   val durationText = formatTime(duration.inWholeMilliseconds, duration.inWholeMilliseconds)
   var seekedTime by remember(duration, playing) { mutableStateOf<Duration?>(null) }
-  // TalkBack reads out each change of the bar, so while it plays it changes once a minute.
+  // a11y: TalkBack reads out each change of the bar, so while it plays it changes once a minute.
   // After a seek it says the exact time, else a swipe in the same minute gets no answer.
   val spokenTime =
     when {
@@ -148,7 +149,7 @@ internal fun SeekSection(
         if (spokenTime != null) {
           (spokenTime / duration).toFloat()
         } else {
-          // above 0, as TalkBack only offers a swipe down above the start
+          // a11y: above 0, as TalkBack only offers a swipe down above the start
           (spokenMinutes.minutes / duration).toFloat().coerceAtLeast(Float.MIN_VALUE)
         },
       stateDescription =
@@ -184,7 +185,8 @@ internal fun SeekSection(
           else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "elapsedColor",
       )
-    // a jump that expired while the player was closed shows no pill, so it doesn't hide this one
+    // ux: a jump that expired while the player was closed shows no pill, so it doesn't hide this
+    // one
     val jumpBackVisibleFor = rememberJumpBackVisibleFor()
     val jumpBackShown = jumpBack != null && jumpBack.elapsed < jumpBackVisibleFor
     Layout(
@@ -215,20 +217,35 @@ internal fun SeekSection(
             Text(
               modifier =
                 Modifier.clip(MaterialTheme.shapes.small)
-                  .clickable { showRemaining = !showRemaining }
+                  .clickable { onShowLengthChange(!showLength) }
                   .padding(horizontal = 4.dp, vertical = 2.dp),
               text =
-                if (showRemaining) {
-                  "−" +
-                    formatTime(
-                      (duration - shownTime).inWholeMilliseconds,
-                      duration.inWholeMilliseconds,
+                if (!showLength) {
+                  val remaining =
+                    "−" +
+                      formatTime(
+                        ((duration - shownTime) / speed.toDouble()).inWholeMilliseconds,
+                        duration.inWholeMilliseconds,
+                      )
+                  if (speed in 0.99F..1.01F) {
+                    remaining
+                  } else {
+                    val bidi = BidiFormatter.getInstance()
+                    stringResource(
+                      StringsR.string.playback_seek_bar_remaining_at_speed,
+                      bidi.unicodeWrap(remaining, TextDirectionHeuristics.LTR),
+                      bidi.unicodeWrap(
+                        speedFormat.format(speed) + "×",
+                        TextDirectionHeuristics.LTR,
+                      ),
                     )
+                  }
                 } else {
                   durationText
                 },
               style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
+              textAlign = TextAlign.Right,
             )
           },
           {
@@ -252,7 +269,11 @@ internal fun SeekSection(
       val width = constraints.maxWidth
       val loose = constraints.copy(minWidth = 0, minHeight = 0)
       val elapsed = elapsedSlot.single().measure(loose)
-      val remaining = remainingSlot.single().measure(loose)
+      val gap = 8.dp.roundToPx()
+      val remaining =
+        remainingSlot
+          .single()
+          .measure(loose.copy(maxWidth = (width - elapsed.width - gap).coerceAtLeast(0)))
       val pill =
         pillSlot
           .firstOrNull()
@@ -261,15 +282,12 @@ internal fun SeekSection(
           )
       val percent = percentSlot.firstOrNull()?.measure(loose)
       val height = maxOf(elapsed.height, remaining.height)
-      val gap = 8.dp.roundToPx()
       layout(width, height) {
         fun Placeable.placeAt(x: Int) = place(x, (height - this.height) / 2)
         elapsed.placeAt(0)
         remaining.placeAt(width - remaining.width)
-        // the pill is a bit taller than the labels, it may overlap the space around the row
+        // ux: the pill is a bit taller than the labels, it may overlap the space around the row
         pill?.placeAt(elapsed.width)
-        // under the middle of the bar rather than between the times, unless that would run into
-        // them
         if (percent != null) {
           val x = (width - percent.width) / 2
           if (x >= elapsed.width + gap && x + percent.width + gap <= width - remaining.width)
@@ -341,7 +359,7 @@ private fun WavySeekBar(
                   range = 0F..1F,
                   steps = accessibilitySteps,
                 )
-              // a step moves from the real position, not from the whole minute
+              // a11y: a step moves from the real position, not from the whole minute
               setProgress { target ->
                 currentOnSeek((currentFraction + target - accessibilityFraction).coerceIn(0F, 1F))
                 true
@@ -481,7 +499,6 @@ private fun DrawScope.drawWavyTrack(
   )
 }
 
-/** Takes the place of the jump back pill while the book can't stream. */
 @Composable
 private fun OfflinePill(modifier: Modifier = Modifier) {
   Row(

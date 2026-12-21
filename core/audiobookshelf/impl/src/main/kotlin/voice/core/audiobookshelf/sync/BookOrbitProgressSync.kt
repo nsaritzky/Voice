@@ -42,8 +42,8 @@ import voice.core.playback.overlay
 import voice.core.playback.playstate.PlayStateManager
 
 /**
- * Keeps the position of BookOrbit books in step with the server. BookOrbit numbers every change, so
- * a conflicting position is re-read before it is sent again.
+ * product: Keeps the position of BookOrbit books in step with the server. BookOrbit numbers every
+ * change, so a conflicting position is re-read before it is sent again.
  */
 @SingleIn(AppScope::class)
 @Inject
@@ -82,10 +82,6 @@ internal class BookOrbitProgressSync(
     }
   }
 
-  /**
-   * Sends the position of [bookId] if it moved since it was last synced. Returns whether the server
-   * is up to date.
-   */
   suspend fun push(
     account: Account,
     bookId: BookId,
@@ -207,7 +203,7 @@ internal class BookOrbitProgressSync(
     changes: BookOrbitChanges,
   ) {
     if (isPlaying(book.id)) {
-      // what plays here is newer than anything on the server
+      // product: what plays here is newer than anything on the server
       return
     }
     if (book.movedAwayFromBookOrbit(server)) {
@@ -222,7 +218,7 @@ internal class BookOrbitProgressSync(
         )
       }
       changes.positions[book.id] = { content ->
-        // a pause, a seek or a play since then is newer
+        // guard: a pause, a seek or a play since then is newer
         if (
           content.currentChapter != book.content.currentChapter ||
             content.positionInChapter != book.content.positionInChapter ||
@@ -246,7 +242,7 @@ internal class BookOrbitProgressSync(
     account: Account,
     stored: Book,
   ): SyncedProgress? {
-    // while the book plays, the stored position lags behind
+    // guard: while the book plays, the stored position lags behind
     val book =
       playerController.livePlaybackState(stored.id)?.takeIf { it.isPlaying }?.let(stored::overlay)
         ?: stored

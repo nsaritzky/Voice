@@ -64,12 +64,12 @@ internal fun FolderRow(
             if (onClick != null) {
               Modifier.clickable(onClickLabel = changeLabel, onClick = onClick)
             } else {
-              // still read as one, like the name and type of a clickable row
+              // a11y: still read as one, like the name and type of a clickable row
               Modifier.semantics(mergeDescendants = true) {}
             },
           )
           .heightIn(min = 80.dp)
-          // the delete button brings its own room around the icon
+          // ux: the delete button brings its own room around the icon
           .padding(
             start = 12.dp,
             end = if (onDeleteClick != null) 4.dp else 16.dp,
@@ -96,7 +96,7 @@ internal fun FolderRow(
           overflow = TextOverflow.Ellipsis,
         )
         if (item.hasAccess) {
-          FolderTypeChip(folderType = item.folderType, style = style, changeable = onClick != null)
+          FolderTypeChip(item = item, style = style, changeable = onClick != null)
         } else {
           NoAccess()
           if (onAllowAccessClick != null) {
@@ -104,7 +104,7 @@ internal fun FolderRow(
             FilledTonalButton(
               onClick = onAllowAccessClick,
               shapes = ButtonDefaults.shapes(),
-              // after a restore, every row has one, so say which folder it's for
+              // a11y: after a restore, every row has one, so say which folder it's for
               modifier = Modifier.semantics { contentDescription = "$action, ${item.name}" },
             ) {
               Text(action)
@@ -120,7 +120,7 @@ internal fun FolderRow(
         ) {
           Icon(
             painter = painterResource(UiR.drawable.ic_delete),
-            // every row has one, so say which folder goes
+            // a11y: every row has one, so say which folder goes
             contentDescription =
               "${stringResource(StringsR.string.common_action_delete)}, ${item.name}",
           )
@@ -152,7 +152,7 @@ private fun NoAccess() {
 
 @Composable
 private fun FolderTypeChip(
-  folderType: FolderType,
+  item: FolderPickerViewState.Item,
   style: FolderTypeStyle,
   changeable: Boolean,
 ) {
@@ -164,7 +164,7 @@ private fun FolderTypeChip(
   ) {
     Text(
       modifier = Modifier.weight(1F, fill = false),
-      text = folderType.label(),
+      text = item.folderType.label(item.bookCount),
       style = MaterialTheme.typography.labelLarge,
       color = style.onContainer,
       maxLines = 1,
@@ -208,6 +208,14 @@ private fun FolderType.style(): FolderTypeStyle {
         onColor = colors.onTertiary,
         container = colors.tertiaryContainer,
         onContainer = colors.onTertiaryContainer,
+      )
+    FolderType.Auto ->
+      FolderTypeStyle(
+        shape = MaterialShapes.SoftBurst,
+        color = colors.primary,
+        onColor = colors.onPrimary,
+        container = colors.primaryContainer,
+        onContainer = colors.onPrimaryContainer,
       )
     FolderType.SingleFolder ->
       FolderTypeStyle(

@@ -172,7 +172,9 @@ private fun Book.bookmarkAt(bookmark: BookOrbitBookmark): Bookmark {
   )
 }
 
-/** The server needs a title, and the chapter tells most about where an untitled bookmark is. */
+/**
+ * format: The server needs a title, and the chapter tells most about where an untitled bookmark is.
+ */
 private fun Book.bookOrbitMarkNameAt(bookmark: Bookmark): String {
   val chapter = chapters.firstOrNull { it.id == bookmark.chapterId }
   return chapter?.markForPosition(bookmark.time)?.name?.takeIf { it.isNotBlank() }

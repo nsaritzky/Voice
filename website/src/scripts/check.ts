@@ -3,7 +3,7 @@ import { id3Chapters, id3Version } from './chapters'
 import { plural } from './plural'
 import { checkSeeking } from './seek-check'
 
-export type Verdict = 'unreadable' | 'format' | 'seek' | 'fine'
+export type Verdict = 'unreadable' | 'format' | 'seek' | 'length' | 'fine'
 export type FileCheck = { verdict: Verdict; format?: string; amount?: string; canConvert: boolean; details: string }
 
 const DRM = ['aavd', 'enca', 'drms']
@@ -59,8 +59,12 @@ export async function checkFile(file: File, onProgress: (progress: number) => vo
       }
     }
     length ??= await track.computeDuration()
+    if (verdict === 'fine' && length <= 0) {
+      verdict = 'length'
+      result = 'no length'
+    }
 
-    // The converter reads the same tags and fails on them.
+    // mirror: The converter in convert.ts reads the same tags and fails on them.
     const canConvert = verdict !== 'fine' && tagsReadable && (await track.canDecode())
     const details = [
       `Type: ${format.name}`,
@@ -79,7 +83,7 @@ export async function checkFile(file: File, onProgress: (progress: number) => vo
   }
 }
 
-// Only known extensions, so that no part of a file name ends up in a public bug report.
+// guard: Only known extensions, so that no part of a file name ends up in a public bug report.
 const EXTENSIONS = ['aa', 'aac', 'aax', 'aaxc', 'ac3', 'aif', 'aiff', 'amr', 'ape', 'caf', 'flac', 'm4a', 'm4b', 'm4p', 'mka', 'mkv', 'mp2', 'mp3', 'mp4', 'oga', 'ogg', 'opus', 'wav', 'webm', 'wma']
 
 function unreadable(file: File): FileCheck {

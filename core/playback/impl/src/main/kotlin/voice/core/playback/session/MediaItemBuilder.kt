@@ -21,6 +21,7 @@ internal fun MediaItem(
   browsable: Boolean,
   album: String? = null,
   artist: String? = null,
+  displayTitle: String? = null,
   subtitle: String? = null,
   genre: String? = null,
   sourceUri: Uri? = null,
@@ -34,8 +35,8 @@ internal fun MediaItem(
     MediaMetadata.Builder()
       .setAlbumTitle(album)
       .setTitle(title)
-      // with a display title, Android Auto shows the subtitle instead of the artist
-      .setDisplayTitle(title.takeIf { subtitle != null })
+      // platform: with a display title, Android Auto shows the subtitle instead of the artist
+      .setDisplayTitle(displayTitle ?: title.takeIf { subtitle != null })
       .setSubtitle(subtitle)
       .setArtist(artist)
       .setGenre(genre)

@@ -68,8 +68,8 @@ internal constructor(
   override suspend fun signOut() {
     val account = accountStore.data.first() ?: return
     analytics.event("audiobookshelf_signed_out")
-    // without the account no sync starts anymore, and the one that may still run would bring the
-    // books back
+    // order: without the account no sync starts anymore, and the one that may still run would bring
+    // the books back
     accountStore.updateData { null }
     http.clearSessionCookies()
     sync.cancel()
@@ -85,7 +85,7 @@ internal constructor(
     bookOrbitBooksStore.updateData { emptyMap() }
     syncedBookmarksStore.updateData { emptyMap() }
     sync.onSignedOut()
-    // last, as a server that can't be reached takes a while to answer
+    // order: last, as a server that can't be reached takes a while to answer
     try {
       when (account.kind) {
         ServerKind.Audiobookshelf ->

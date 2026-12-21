@@ -54,11 +54,6 @@ internal sealed interface OAuthExchangeResult {
   data object Failed : OAuthExchangeResult
 }
 
-/**
- * Talks to the server of the signed in account. Requests to it carry the access token, and an
- * expired token is swapped for a fresh one on the fly, so neither the api calls nor the player have
- * to care.
- */
 @SingleIn(AppScope::class)
 @Inject
 internal class AudiobookshelfHttp(
@@ -330,6 +325,8 @@ internal class AudiobookshelfHttp(
     return Retrofit.Builder()
       .baseUrl(serverUrl)
       .client(client)
+      .addConverterFactory(StreamingJsonConverterFactory(audiobookshelfJson))
+      // platform: writes the requests
       .addConverterFactory(audiobookshelfJson.asConverterFactory("application/json".toMediaType()))
   }
 

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.Assisted
 import dev.zacsweers.metro.AssistedFactory
@@ -52,7 +53,7 @@ class SeriesViewModel(
   @Composable
   internal fun viewState(): SeriesViewState? {
     val books = remember { repo.flow() }.collectAsState(initial = null).value ?: return null
-    // the button would say Continue for a moment before it says Pause
+    // ux: the button would say Continue for a moment before it says Pause
     val currentBookId =
       (remember { currentBookStore.data.map(::CurrentBook) }.collectAsState(initial = null).value
           ?: return null)
@@ -95,7 +96,7 @@ class SeriesViewModel(
       books =
         series.books.map { book ->
           SeriesViewState.Book(
-            // the header names the author already
+            // ux: the header names the author already
             book =
               book.toItemViewState(serverStates).let {
                 if (it.author == series.author) it.copy(author = null) else it
@@ -121,12 +122,12 @@ class SeriesViewModel(
     }
   }
 
-  // the stored position of the playing book lags behind
+  // ux: the stored position of the playing book lags behind
   @Composable
   private fun livePlaybackState(currentBookId: BookId?): LivePlaybackState? {
     if (currentBookId == null) return null
     return remember(currentBookId) { playerController.livePlaybackStateFlow(currentBookId) }
-      .collectAsState(initial = null)
+      .collectAsStateWithLifecycle(initialValue = null)
       .value
   }
 

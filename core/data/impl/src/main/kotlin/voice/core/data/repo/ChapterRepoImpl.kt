@@ -4,25 +4,30 @@ import dev.zacsweers.metro.AppScope
 import dev.zacsweers.metro.ContributesBinding
 import dev.zacsweers.metro.SingleIn
 import java.util.Collections
+import java.util.concurrent.atomic.AtomicInteger
 import voice.core.data.Chapter
 import voice.core.data.ChapterId
 import voice.core.data.repo.internals.dao.ChapterDao
 import voice.core.data.runForMaxSqlVariableNumber
 
-// one cache for the whole app, so chapters a sync updates show up everywhere
+// guard: one cache for the whole app, so chapters a sync updates show up everywhere
 @SingleIn(AppScope::class)
 @ContributesBinding(AppScope::class)
 public class ChapterRepoImpl(private val dao: ChapterDao) : ChapterRepo {
 
   private val cache: MutableMap<ChapterId, Chapter?> = Collections.synchronizedMap(mutableMapOf())
+  private val puts = AtomicInteger()
+
+  internal val version: Int
+    get() = puts.get()
 
   override suspend fun get(id: ChapterId): Chapter? {
-    // this does not use getOrPut because a `null` value should also be cached
-    if (!cache.containsKey(id)) {
-      // a put while this was read is newer
-      cache.putIfAbsent(id, dao.chapter(id))
-    }
-    return cache[id]
+    val cached = cache[id]
+    // perf: a missing chapter is cached as `null`
+    if (cached != null || cache.containsKey(id)) return cached
+    val loaded = dao.chapter(id)
+    // guard: a put while this was read is newer
+    return cache.putIfAbsent(id, loaded) ?: loaded
   }
 
   override suspend fun get(ids: List<ChapterId>): List<Chapter> {
@@ -47,5 +52,6 @@ public class ChapterRepoImpl(private val dao: ChapterDao) : ChapterRepo {
     if (chapters.isEmpty()) return
     dao.insertAll(chapters)
     chapters.forEach { cache[it.id] = it }
+    puts.incrementAndGet()
   }
 }

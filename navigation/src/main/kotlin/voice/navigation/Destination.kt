@@ -20,7 +20,6 @@ sealed interface Destination {
   @Serializable
   data class Bookmarks(
     val bookId: BookId,
-    /** Opens the editor for this bookmark, e.g. to add a note right after saving it. */
     val editBookmarkId: String? = null,
   ) : Compose {
     override val trackingName: String
@@ -105,15 +104,15 @@ sealed interface Destination {
       get() = "SeriesActions"
   }
 
-  // null lists the books with no author
   @Serializable
   data class Author(val name: String?) : Compose {
     override val trackingName: String
       get() = "Author"
   }
 
-  // an author's entry in the library holds only the books of its section. They can be thousands.
-  // That is too many for the saved state, so after a restore the sheet has no books and closes.
+  // platform: an author's entry in the library holds only the books of its section. They can be
+  // thousands. That is too many for the saved state, so after a restore the sheet has no books and
+  // closes.
   @Serializable
   data class AuthorActions(
     val name: String?,
@@ -133,10 +132,19 @@ sealed interface Destination {
   data class SelectFolderType(
     val uri: @Serializable(with = UriSerializer::class) Uri,
     val origin: Origin,
-    // set when changing the type of a folder that was added before
     val currentType: FolderType? = null,
   ) : Compose {
     override val trackingName: String = "SelectFolderType"
+  }
+
+  @Serializable
+  data class FindBooks(
+    val uri: @Serializable(with = UriSerializer::class) Uri,
+    val origin: Origin,
+    val added: Boolean = false,
+    val focus: @Serializable(with = UriSerializer::class) Uri? = null,
+  ) : Compose {
+    override val trackingName: String = "FindBooks"
   }
 
   @Serializable
@@ -167,7 +175,6 @@ sealed interface Destination {
   @Serializable
   data class AudiobookshelfLogin(
     val origin: Origin,
-    // signs in again after the server declined the stored login
     val renew: Boolean = false,
   ) : Compose {
     override val trackingName: String = "AudiobookshelfLogin"

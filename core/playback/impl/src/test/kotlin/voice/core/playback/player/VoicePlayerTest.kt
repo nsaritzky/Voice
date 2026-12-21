@@ -180,45 +180,67 @@ class VoicePlayerTest {
     )
 
   @Test
-  fun `seekToNext carries over into the next chapter mark`() = scope.runTest {
-    setMediaItems(
-      listOf(
-        chapter(
-          ChapterMark(startMs = 0, endMs = 19_999, name = null),
-          ChapterMark(startMs = 20_000, endMs = 30_000, name = null),
-        ),
-        chapter(
-          ChapterMark(startMs = 0, endMs = 19_999, name = null),
-          ChapterMark(startMs = 20_000, endMs = 30_000, name = null),
-        ),
-      ),
-    )
-
-    seekTimeStore.updateData { 7.seconds }
-
+  fun `0_30 in a chapter, skip forward moves by the skip amount`() = scope.runTest {
+    val chapters = twoChaptersOfAMinute()
+    setMediaItems(chapters, currentChapter = chapters[0], positionInChapter = 30_000)
+    seekTimeStore.updateData { 20.seconds }
     player.prepare()
     awaitReady()
-    player.shouldHavePosition(0, 0)
 
-    player.seekToNext()
-    player.shouldHavePosition(0, 7_000)
-
-    player.seekToNext()
-    player.shouldHavePosition(0, 14_000)
-
-    // the first mark ends at 19_999, so the remainder carries over into the second one
-    player.seekToNext()
-    player.shouldHavePosition(1, 1_001)
-
-    player.seekToNext()
-    player.shouldHavePosition(1, 8_001)
-
-    player.seekToNext()
-    player.shouldHavePosition(2, 5_002)
-
-    player.seekToNext()
-    player.shouldHavePosition(2, 12_002)
+    player.seekForward()
+    player.shouldHavePosition(0, 50_000)
   }
+
+  @Test
+  fun `10 seconds before the end of a chapter, skip forward goes to the start of the next chapter`() =
+    scope.runTest {
+      val chapters = twoChaptersOfAMinute()
+      setMediaItems(chapters, currentChapter = chapters[0], positionInChapter = 50_000)
+      seekTimeStore.updateData { 20.seconds }
+      player.prepare()
+      awaitReady()
+
+      player.seekForward()
+      player.shouldHavePosition(1, 0)
+    }
+
+  @Test
+  fun `10 seconds before the end of a chapter, skip forward on headphones goes to the start of the next chapter`() =
+    scope.runTest {
+      val chapters = twoChaptersOfAMinute()
+      setMediaItems(chapters, currentChapter = chapters[0], positionInChapter = 50_000)
+      seekTimeStore.updateData { 20.seconds }
+      player.prepare()
+      awaitReady()
+      every { commandSourceResolver.current() } returns
+        CommandSource(ListeningEvent.Source.Bluetooth)
+
+      player.seekToNext()
+      player.shouldHavePosition(1, 0)
+    }
+
+  @Test
+  fun `skip forward into a chapter mark goes to its start, and the next skip moves by the skip amount`() =
+    scope.runTest {
+      setMediaItems(
+        listOf(
+          chapter(
+            ChapterMark(startMs = 0, endMs = 19_999, name = null),
+            ChapterMark(startMs = 20_000, endMs = 60_000, name = null),
+          ),
+        ),
+      )
+      seekTimeStore.updateData { 7.seconds }
+      player.seekTo(0, 14_000)
+      player.prepare()
+      awaitReady()
+
+      player.seekForward()
+      player.shouldHavePosition(1, 0)
+
+      player.seekForward()
+      player.shouldHavePosition(1, 7_000)
+    }
 
   @Test
   fun `seekToPrevious carries over into the previous chapter mark`() = scope.runTest {
@@ -241,7 +263,6 @@ class VoicePlayerTest {
     player.prepare()
     awaitReady()
 
-    // the mark only spans 7s, so the seek is clamped to its end
     player.shouldHavePosition(1, 6_999)
 
     player.seekToPrevious()
@@ -811,7 +832,6 @@ class VoicePlayerTest {
     playFromTheApp(ListeningEvent.Source.App)
     TestPlayerRunHelper.advance(internalPlayer).untilPendingCommandsAreFullyHandled()
 
-    // like the session, which sets the items of the picked book and then plays
     setMediaItems(oneChapter(), bookId = BookId("another book"))
     player.prepare()
     playFromOutside(ListeningEvent.Source.Car)
@@ -827,7 +847,6 @@ class VoicePlayerTest {
     playFromTheApp(ListeningEvent.Source.App)
     TestPlayerRunHelper.advance(internalPlayer).untilPendingCommandsAreFullyHandled()
 
-    // like the session, which sets the items of the picked book and then plays
     val items = mediaItemProvider.mediaItemsWithStartPosition(currentBook)
     player.setMediaItems(items.mediaItems, items.startIndex, items.startPositionMs)
     player.prepare()
@@ -842,7 +861,6 @@ class VoicePlayerTest {
     player.prepare()
     awaitReady()
     playFromTheApp(ListeningEvent.Source.App)
-    // like an error, stop leaves the player idle while it still wants to play
     player.stop()
     assertEquals(expected = Player.STATE_IDLE, actual = player.playbackState)
     assertTrue(player.playWhenReady)
@@ -873,7 +891,6 @@ class VoicePlayerTest {
     scope.runTest {
       setMediaItems(oneChapter())
 
-      // like the sleep timer, which records that it starts again, and then plays without a record
       historyRecorder.record(
         type = ListeningEvent.Type.SleepTimerExtended,
         source = ListeningEvent.Source.SleepTimer,
@@ -994,7 +1011,6 @@ class VoicePlayerTest {
       expected = listOf<ListeningEvent.Source?>(ListeningEvent.Source.Headset),
       actual = playPlaces,
     )
-    // the play was reported before the counts came, and nothing else is
     assertEquals(expected = listOf("play"), actual = events)
     assertEquals(
       expected = setOf("volume_boost", "skip_silence", "speed", "source", "book_from"),
@@ -1021,7 +1037,6 @@ class VoicePlayerTest {
     playFromTheApp(ListeningEvent.Source.App)
 
     player.seekTo(0, 10_000)
-    // the app doesn't record a play while it already plays
     player.play()
 
     assertEquals(expected = 1, actual = plays.size)
@@ -1433,7 +1448,6 @@ class VoicePlayerTest {
   private fun startOfTheBook(): PlaybackPosition =
     PlaybackPosition(currentBook.id, currentBook.content.currentChapter, 0)
 
-  // like PlayerControllerImpl, which records where a play comes from right before it sends it
   private fun playFromTheApp(source: ListeningEvent.Source) {
     historyRecorder.record(ListeningEvent.Type.Play, source, startOfTheBook())
     player.play()

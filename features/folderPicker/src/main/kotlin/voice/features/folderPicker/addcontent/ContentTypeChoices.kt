@@ -18,15 +18,15 @@ import voice.core.ui.OnboardingButton
 import voice.features.folderPicker.folderPicker.FileTypeSelection
 
 /**
- * Picking a folder is the way to go: it can hold one book or a whole library. A server is the other
- * way to bring books, and a single file is the exception, so they are quieter.
+ * product: Picking a folder is the way to go: it can hold one book or a whole library. A server is
+ * the other way to bring books, and a single file is the exception, so they are quieter.
  */
 @Composable
 internal fun ColumnScope.ContentTypeChoices(
   onAdd: (FileTypeSelection, Uri) -> Unit,
   onFolderPickerCancel: () -> Unit,
   onNoPicker: () -> Unit,
-  onConnectAudiobookshelf: (() -> Unit)?,
+  onConnectAudiobookshelf: () -> Unit,
 ) {
   val openDocumentLauncher =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -54,13 +54,11 @@ internal fun ColumnScope.ContentTypeChoices(
     },
     modifier = Modifier.testTag("choose_folder"),
   )
-  if (onConnectAudiobookshelf != null) {
-    OnboardingButton(
-      text = stringResource(StringsR.string.folder_add_action_audiobookshelf),
-      onClick = onConnectAudiobookshelf,
-      primary = false,
-    )
-  }
+  OnboardingButton(
+    text = stringResource(StringsR.string.folder_add_action_audiobookshelf),
+    onClick = onConnectAudiobookshelf,
+    primary = false,
+  )
   TextButton(
     modifier = Modifier.fillMaxWidth(),
     onClick = {

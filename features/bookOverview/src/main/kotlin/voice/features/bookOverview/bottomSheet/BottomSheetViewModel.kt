@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.zacsweers.metro.Inject
 import dev.zacsweers.metro.SingleIn
 import kotlinx.coroutines.MainScope
@@ -24,11 +25,14 @@ import voice.core.data.isRemote
 import voice.core.data.repo.BookRepository
 import voice.core.playback.PlayerController
 import voice.core.playback.overlay
+import voice.core.scanner.FoundBookLocation
+import voice.core.scanner.FoundBookLocator
 import voice.features.bookOverview.di.BookActionsScope
 import voice.features.bookOverview.overview.toItemViewState
 import voice.features.bookOverview.select.BookSelectionRequests
 import voice.navigation.Destination
 import voice.navigation.Navigator
+import voice.navigation.Origin
 
 @SingleIn(BookActionsScope::class)
 @Inject
@@ -41,16 +45,14 @@ class BottomSheetViewModel(
   private val navigator: Navigator,
   private val playerController: PlayerController,
   private val bookSelectionRequests: BookSelectionRequests,
+  private val foundBookLocator: FoundBookLocator,
 ) {
 
   private val scope = MainScope()
 
-  /**
-   * Null until the book is loaded. Follows the book from then on, e.g. its progress while it plays.
-   */
   @Composable
   internal fun state(): EditBookBottomSheetState? {
-    val book = remember { book() }.collectAsState(initial = null).value
+    val book = remember { book() }.collectAsStateWithLifecycle(initialValue = null).value
     val items =
       produceState<List<BottomSheetItem>?>(initialValue = null) {
           value = viewModels.flatMap { it.items(bookId) }.toSet().sorted()
@@ -61,7 +63,6 @@ class BottomSheetViewModel(
     }
       .collectAsState(initial = null)
       .value
-    // the download goes on while the sheet is open
     val download =
       if (bookId.isRemote) {
         remember {
@@ -80,16 +81,26 @@ class BottomSheetViewModel(
         }
         .value
     val canSelect = remember { bookSelectionRequests.canSelect }.collectAsState(null).value
+    val location =
+      produceState<Located?>(initialValue = null) {
+          value = Located(foundBookLocator.locate(bookId))
+        }
+        .value
     if (
       book == null ||
         items == null ||
         server == null ||
         askForNotifications == null ||
-        canSelect == null
+        canSelect == null ||
+        location == null
     ) {
       return null
     }
-    val select = listOfNotNull(BottomSheetItem.Select.takeIf { canSelect })
+    val select =
+      listOfNotNull(
+        BottomSheetItem.Select.takeIf { canSelect },
+        BottomSheetItem.SplitOrJoin.takeIf { location.location != null },
+      )
     return EditBookBottomSheetState(
       book = book.toItemViewState(),
       category = book.category,
@@ -103,7 +114,7 @@ class BottomSheetViewModel(
     )
   }
 
-  // with books only on the device there is nothing to tell apart
+  // product: with books only on the device there is nothing to tell apart
   private fun source(
     serverName: String?,
     download: BookDownloadState?,
@@ -123,20 +134,20 @@ class BottomSheetViewModel(
       repo
         .flow(bookId)
         .onEach { book ->
-          // with no book there is no menu to show, and an invisible one would swallow the next back
-          // press
+          // guard: with no book there is no menu to show, and an invisible one would swallow the
+          // next back press
           if (book == null) onClose()
         }
         .filterNotNull()
-    // the stored position of the playing book lags behind
+    // ux: the stored position of the playing book lags behind
     return book.combine(playerController.livePlaybackStateFlow(bookId)) { book, livePlaybackState ->
       livePlaybackState?.let(book::overlay) ?: book
     }
   }
 
   /**
-   * Returns once the item is handled, e.g. when the sheet it opens has its state. The work itself
-   * runs in this scope, so it completes even if the caller goes away.
+   * guard: Returns once the item is handled, e.g. when the sheet it opens has its state. The work
+   * itself runs in this scope, so it completes even if the caller goes away.
    */
   internal suspend fun onItemClick(item: BottomSheetItem) {
     scope
@@ -147,6 +158,8 @@ class BottomSheetViewModel(
           BottomSheetItem.StopDownload,
           BottomSheetItem.RemoveDownload -> serverDownloads.remove(bookId)
           BottomSheetItem.Select -> bookSelectionRequests.select(listOf(bookId))
+          BottomSheetItem.SplitOrJoin ->
+            foundBookLocator.locate(bookId)?.let { navigator.goTo(it.toDestination()) }
           else ->
             viewModels.forEach {
               it.onItemClick(bookId, item)
@@ -168,6 +181,11 @@ class BottomSheetViewModel(
 }
 
 private class ServerName(val name: String?)
+
+private class Located(val location: FoundBookLocation?)
+
+internal fun FoundBookLocation.toDestination(): Destination =
+  Destination.FindBooks(uri = folder, origin = Origin.Default, added = true, focus = row)
 
 private fun BookDownloadState.items(): List<BottomSheetItem> =
   when (this) {

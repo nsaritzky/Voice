@@ -42,7 +42,7 @@ internal class BookOrbitBookUpdate(
       return ServerEdit.Failed
     }
     val title = edit.title?.trim()?.takeIf { it.isNotEmpty() }
-    // Voice shows the authors of a server book joined by commas
+    // format: Voice shows the authors of a server book joined by commas
     val authors = edit.author?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
     val series = edit.series?.trim()
     val part = edit.part?.trim().orEmpty()
