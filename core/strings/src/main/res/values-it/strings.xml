@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Cursore nella schermata di blocco</string>
     <string name="settings.playback.seek_time.summary">Di quanto saltano il riavvolgimento e l\'avanzamento veloce</string>
     <string name="settings.playback.seek_time.title">Durata del salto</string>
+    <string name="settings.shake_sensitivity.high">Alta</string>
+    <string name="settings.shake_sensitivity.low">Bassa</string>
+    <string name="settings.shake_sensitivity.medium">Media</string>
+    <string name="settings.shake_sensitivity.summary">Quanto forte devi scuotere il telefono per far ripartire il timer sospensione</string>
+    <string name="settings.shake_sensitivity.title">Sensibilità alla scossa</string>
     <string name="settings.subtitle">Rendi Voice tuo</string>
     <string name="settings.support.faq.title">Domande frequenti</string>
     <string name="settings.support.get_support.title">Chiedi aiuto</string>

@@ -532,6 +532,11 @@
     <string name="settings.playback.lock_screen_slider.title">鎖定畫面進度列</string>
     <string name="settings.playback.seek_time.summary">倒轉和快轉一次跳多遠</string>
     <string name="settings.playback.seek_time.title">跳轉秒數</string>
+    <string name="settings.shake_sensitivity.high">高</string>
+    <string name="settings.shake_sensitivity.low">低</string>
+    <string name="settings.shake_sensitivity.medium">中</string>
+    <string name="settings.shake_sensitivity.summary">需要多用力搖晃手機才能重新開始睡眠定時器</string>
+    <string name="settings.shake_sensitivity.title">搖晃靈敏度</string>
     <string name="settings.subtitle">打造屬於你的 Voice</string>
     <string name="settings.support.faq.title">常見問題</string>
     <string name="settings.support.get_support.title">取得協助</string>

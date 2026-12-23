@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Spolelinje på låseskjermen</string>
     <string name="settings.playback.seek_time.summary">Hvor langt tilbake- og fremoverspoling hopper</string>
     <string name="settings.playback.seek_time.title">Hoppintervall</string>
+    <string name="settings.shake_sensitivity.high">Høy</string>
+    <string name="settings.shake_sensitivity.low">Lav</string>
+    <string name="settings.shake_sensitivity.medium">Middels</string>
+    <string name="settings.shake_sensitivity.summary">Hvor kraftig du må riste telefonen for å starte innsovningstidsuret på nytt</string>
+    <string name="settings.shake_sensitivity.title">Ristefølsomhet</string>
     <string name="settings.subtitle">Gjør Voice til din egen</string>
     <string name="settings.support.faq.title">Ofte stilte spørsmål</string>
     <string name="settings.support.get_support.title">Få støtte</string>

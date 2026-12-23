@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Ρυθμιστικό οθόνης κλειδώματος</string>
     <string name="settings.playback.seek_time.summary">Πόσο μακριά πηγαίνουν η επαναφορά και η γρήγορη προώθηση</string>
     <string name="settings.playback.seek_time.title">Χρονική μετακίνηση</string>
+    <string name="settings.shake_sensitivity.high">Υψηλή</string>
+    <string name="settings.shake_sensitivity.low">Χαμηλή</string>
+    <string name="settings.shake_sensitivity.medium">Μέτρια</string>
+    <string name="settings.shake_sensitivity.summary">Πόσο δυνατά πρέπει να κουνήσετε το τηλέφωνο για να ξεκινήσει ξανά ο χρονοδιακόπτης ύπνου</string>
+    <string name="settings.shake_sensitivity.title">Ευαισθησία κουνήματος</string>
     <string name="settings.subtitle">Κάντε το Voice δικό σας</string>
     <string name="settings.support.faq.title">Συχνές ερωτήσεις</string>
     <string name="settings.support.get_support.title">Βοήθεια</string>

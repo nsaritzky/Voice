@@ -20,6 +20,9 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.SensorBuilder
 import org.robolectric.shadows.SensorEventBuilder
 import voice.core.sleeptimer.ShakeDetectorImpl
+import voice.core.sleeptimer.ShakeSensitivity
+import voice.core.sleeptimer.SleepTimerPreference
+import voice.core.sleeptimer.SleepTimerPreferenceStore
 
 @RunWith(AndroidJUnit4::class)
 class ShakeDetectorImplTest {
@@ -30,7 +33,9 @@ class ShakeDetectorImplTest {
     SensorBuilder.newBuilder().setType(Sensor.TYPE_ACCELEROMETER).build().also {
       sensorManager.addSensor(it)
     }
-  private val shakeDetector = ShakeDetectorImpl(context)
+  private val sleepTimerPreference = MemoryDataStore(SleepTimerPreference.Default)
+  private val shakeDetector =
+    ShakeDetectorImpl(context, SleepTimerPreferenceStore(sleepTimerPreference))
 
   @Test
   fun `detect returns and stops listening once a shake is detected`() = runTest {
@@ -58,21 +63,77 @@ class ShakeDetectorImplTest {
   }
 
   @Test
-  fun `a gentle side to side shake is detected`() = runTest {
+  fun `detect ignores the device lying still at high sensitivity`() = runTest {
+    sleepTimerPreference.updateData { it.copy(shakeSensitivity = ShakeSensitivity.High) }
     val detection = launch { shakeDetector.detect() }
     runCurrent()
 
-    repeat(25) { index ->
-      val seconds = index * 0.02
-      send(
-        timestampMillis = index * 20L,
-        x = 13F * sin(2 * PI * 3 * seconds).toFloat(),
-        z = SensorManager.GRAVITY_EARTH,
-      )
-    }
+    shake(acceleration = SensorManager.GRAVITY_EARTH)
+    runCurrent()
+
+    assertFalse(detection.isCompleted)
+    detection.cancel()
+  }
+
+  @Test
+  fun `a gentle side to side shake is detected at the default sensitivity`() = runTest {
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    sideToSideShake(amplitude = 9F)
     runCurrent()
 
     assertTrue(detection.isCompleted)
+  }
+
+  @Test
+  fun `low sensitivity matches the old threshold`() = runTest {
+    sleepTimerPreference.updateData { it.copy(shakeSensitivity = ShakeSensitivity.Low) }
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    sideToSideShake(amplitude = 13F)
+    runCurrent()
+
+    assertTrue(detection.isCompleted)
+  }
+
+  @Test
+  fun `a gentle side to side shake is not detected at low sensitivity`() = runTest {
+    sleepTimerPreference.updateData { it.copy(shakeSensitivity = ShakeSensitivity.Low) }
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    sideToSideShake(amplitude = 9F)
+    runCurrent()
+
+    assertFalse(detection.isCompleted)
+    detection.cancel()
+  }
+
+  @Test
+  fun `a very gentle side to side shake is detected at high sensitivity`() = runTest {
+    sleepTimerPreference.updateData { it.copy(shakeSensitivity = ShakeSensitivity.High) }
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    sideToSideShake(amplitude = 5F)
+    runCurrent()
+
+    assertTrue(detection.isCompleted)
+  }
+
+  @Test
+  fun `a slight side to side shake is not detected at high sensitivity`() = runTest {
+    sleepTimerPreference.updateData { it.copy(shakeSensitivity = ShakeSensitivity.High) }
+    val detection = launch { shakeDetector.detect() }
+    runCurrent()
+
+    sideToSideShake(amplitude = 4F)
+    runCurrent()
+
+    assertFalse(detection.isCompleted)
+    detection.cancel()
   }
 
   @Test
@@ -103,6 +164,17 @@ class ShakeDetectorImplTest {
     runCurrent()
 
     assertTrue(sensorManager.getListeners().isEmpty())
+  }
+
+  private fun sideToSideShake(amplitude: Float) {
+    repeat(25) { index ->
+      val seconds = index * 0.02
+      send(
+        timestampMillis = index * 20L,
+        x = amplitude * sin(2 * PI * 3 * seconds).toFloat(),
+        z = SensorManager.GRAVITY_EARTH,
+      )
+    }
   }
 
   private fun send(

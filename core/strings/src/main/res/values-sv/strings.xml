@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Reglage på låsskärmen</string>
     <string name="settings.playback.seek_time.summary">Hur långt bakåt- och framåtspolning hoppar</string>
     <string name="settings.playback.seek_time.title">Hopplängd</string>
+    <string name="settings.shake_sensitivity.high">Hög</string>
+    <string name="settings.shake_sensitivity.low">Låg</string>
+    <string name="settings.shake_sensitivity.medium">Medel</string>
+    <string name="settings.shake_sensitivity.summary">Hur kraftigt du skakar telefonen för att starta om insomningstimern</string>
+    <string name="settings.shake_sensitivity.title">Skakkänslighet</string>
     <string name="settings.subtitle">Gör Voice till ditt eget</string>
     <string name="settings.support.faq.title">Vanliga frågor</string>
     <string name="settings.support.get_support.title">Få hjälp</string>

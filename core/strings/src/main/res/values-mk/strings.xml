@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Лизгач на заклучениот екран</string>
     <string name="settings.playback.seek_time.summary">Колку далеку скокаат враќањето и брзото премотување</string>
     <string name="settings.playback.seek_time.title">Чекор на премотување</string>
+    <string name="settings.shake_sensitivity.high">Висока</string>
+    <string name="settings.shake_sensitivity.low">Ниска</string>
+    <string name="settings.shake_sensitivity.medium">Средна</string>
+    <string name="settings.shake_sensitivity.summary">Колку силно треба да го тресете телефонот за да го рестартирате тајмерот за спиење</string>
+    <string name="settings.shake_sensitivity.title">Чувствителност на тресење</string>
     <string name="settings.subtitle">Направете го Voice свој</string>
     <string name="settings.support.faq.title">ЧПП</string>
     <string name="settings.support.get_support.title">Побарај поддршка</string>

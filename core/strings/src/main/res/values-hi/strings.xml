@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">लॉक स्क्रीन स्लाइडर</string>
     <string name="settings.playback.seek_time.summary">रिवाइंड और फ़ास्ट फ़ॉरवर्ड कितनी दूर जाते हैं</string>
     <string name="settings.playback.seek_time.title">जंप की अवधि</string>
+    <string name="settings.shake_sensitivity.high">उच्च</string>
+    <string name="settings.shake_sensitivity.low">निम्न</string>
+    <string name="settings.shake_sensitivity.medium">मध्यम</string>
+    <string name="settings.shake_sensitivity.summary">स्लीप-टाइमर फिर से शुरू करने के लिए फ़ोन को कितना ज़ोर से हिलाना होगा</string>
+    <string name="settings.shake_sensitivity.title">हिलाने की संवेदनशीलता</string>
     <string name="settings.subtitle">Voice को अपना बनाएँ</string>
     <string name="settings.support.faq.title">आम सवाल</string>
     <string name="settings.support.get_support.title">सहायता प्राप्त करें</string>

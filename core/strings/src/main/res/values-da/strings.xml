@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Skyder på låseskærmen</string>
     <string name="settings.playback.seek_time.summary">Hvor langt der springes tilbage og frem</string>
     <string name="settings.playback.seek_time.title">Springinterval</string>
+    <string name="settings.shake_sensitivity.high">Høj</string>
+    <string name="settings.shake_sensitivity.low">Lav</string>
+    <string name="settings.shake_sensitivity.medium">Mellem</string>
+    <string name="settings.shake_sensitivity.summary">Hvor kraftigt du skal ryste telefonen for at starte sleep-timeren igen</string>
+    <string name="settings.shake_sensitivity.title">Rystefølsomhed</string>
     <string name="settings.subtitle">Gør Voice til din egen</string>
     <string name="settings.support.faq.title">Ofte stillede spørgsmål</string>
     <string name="settings.support.get_support.title">Få support</string>

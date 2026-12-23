@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Liugur lukustuskuval</string>
     <string name="settings.playback.seek_time.summary">Kui kaugele tagasi- ja edasikerimine hüppavad</string>
     <string name="settings.playback.seek_time.title">Kerimise samm</string>
+    <string name="settings.shake_sensitivity.high">Kõrge</string>
+    <string name="settings.shake_sensitivity.low">Madal</string>
+    <string name="settings.shake_sensitivity.medium">Keskmine</string>
+    <string name="settings.shake_sensitivity.summary">Kui tugevalt pead telefoni raputama, et unetaimer uuesti käivituks</string>
+    <string name="settings.shake_sensitivity.title">Raputustundlikkus</string>
     <string name="settings.subtitle">Tee Voice enda omaks</string>
     <string name="settings.support.faq.title">KKK</string>
     <string name="settings.support.get_support.title">Küsi abi</string>

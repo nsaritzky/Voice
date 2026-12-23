@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Cursore in s\'ischermu de blocu</string>
     <string name="settings.playback.seek_time.summary">Cantu brincant su torrare in segus e s\'andare a in antis</string>
     <string name="settings.playback.seek_time.title">Tempus de brincare</string>
+    <string name="settings.shake_sensitivity.high">Arta</string>
+    <string name="settings.shake_sensitivity.low">Bassa</string>
+    <string name="settings.shake_sensitivity.medium">Media</string>
+    <string name="settings.shake_sensitivity.summary">Cantu forte depes iscutzinare su telèfonu pro torrare a aviare su temporizadore de suspensione</string>
+    <string name="settings.shake_sensitivity.title">Sensibilidade a s\'iscutzinare</string>
     <string name="settings.subtitle">Cunfigura Voice a gèniu tuo</string>
     <string name="settings.support.faq.title">Preguntas fitianas</string>
     <string name="settings.support.get_support.title">Pedi agiudu</string>

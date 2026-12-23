@@ -13,6 +13,7 @@ data class SleepTimerPreference(
   @Serializable(with = LocalTimeSerializer::class) val autoSleepStartTime: LocalTime,
   @Serializable(with = LocalTimeSerializer::class) val autoSleepEndTime: LocalTime,
   val autoSleepDuration: Duration? = null,
+  val shakeSensitivity: ShakeSensitivity = ShakeSensitivity.Medium,
 ) {
 
   companion object {

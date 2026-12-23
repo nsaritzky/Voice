@@ -23,6 +23,7 @@ import voice.core.datastore.VoiceDataStoreFactory
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.ui.CoverColorsStore
@@ -102,9 +103,10 @@ class SettingsUserPropertiesTest {
         analytics.setUserProperty("auto_rewind", "2")
         analytics.setUserProperty("lock_screen_slider", "on")
         analytics.setUserProperty("auto_sleep_timer", "off")
+        analytics.setUserProperty("shake_sensitivity", "medium")
         analytics.setUserProperty("library_layout", "follow_device")
       }
-      verify(exactly = 9) { analytics.setUserProperty(any(), any()) }
+      verify(exactly = 10) { analytics.setUserProperty(any(), any()) }
     }
 
   @Test
@@ -143,7 +145,7 @@ class SettingsUserPropertiesTest {
       runCurrent()
 
       verify(exactly = 1) { analytics.setUserProperty("auto_sleep_timer", "on") }
-      verify(exactly = 10) { analytics.setUserProperty(any(), any()) }
+      verify(exactly = 11) { analytics.setUserProperty(any(), any()) }
     }
 
   private fun reported(name: String): List<String> {
@@ -202,6 +204,21 @@ class SettingsUserPropertiesTest {
     assertEquals(
       expected = listOf("follow_device", "list", "grid"),
       actual = reported("library_layout"),
+    )
+  }
+
+  @Test
+  fun `shake sensitivity reports low, medium and high`() = scope.runTest {
+    startTheApp()
+
+    ShakeSensitivity.entries.forEach { sensitivity ->
+      sleepTimerPreferenceStore.updateData { it.copy(shakeSensitivity = sensitivity) }
+      runCurrent()
+    }
+
+    assertEquals(
+      expected = listOf("medium", "low", "medium", "high"),
+      actual = reported("shake_sensitivity"),
     )
   }
 

@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Kilit ekranı kaydırıcısı</string>
     <string name="settings.playback.seek_time.summary">Geri ve ileri sarmanın ne kadar atlayacağı</string>
     <string name="settings.playback.seek_time.title">Atlama süresi</string>
+    <string name="settings.shake_sensitivity.high">Yüksek</string>
+    <string name="settings.shake_sensitivity.low">Düşük</string>
+    <string name="settings.shake_sensitivity.medium">Orta</string>
+    <string name="settings.shake_sensitivity.summary">Uyku zamanlayıcısını yeniden başlatmak için telefonunuzu ne kadar sert sallamanız gerektiği</string>
+    <string name="settings.shake_sensitivity.title">Sallama hassasiyeti</string>
     <string name="settings.subtitle">Voice\'u kendinize göre ayarlayın</string>
     <string name="settings.support.faq.title">SSS</string>
     <string name="settings.support.get_support.title">Yardım al</string>

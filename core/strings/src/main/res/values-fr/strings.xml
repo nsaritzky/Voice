@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Curseur sur l\'écran de verrouillage</string>
     <string name="settings.playback.seek_time.summary">De combien le retour et l\'avance rapide sautent</string>
     <string name="settings.playback.seek_time.title">Durée du saut</string>
+    <string name="settings.shake_sensitivity.high">Élevée</string>
+    <string name="settings.shake_sensitivity.low">Faible</string>
+    <string name="settings.shake_sensitivity.medium">Moyenne</string>
+    <string name="settings.shake_sensitivity.summary">À quel point vous secouez votre téléphone pour relancer la minuterie de mise en veille</string>
+    <string name="settings.shake_sensitivity.title">Sensibilité à la secousse</string>
     <string name="settings.subtitle">Faites de Voice le vôtre</string>
     <string name="settings.support.faq.title">FAQ</string>
     <string name="settings.support.get_support.title">Obtenir de l\'aide</string>

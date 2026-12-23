@@ -988,6 +988,16 @@
     <string name="settings.playback.seek_time.summary">How far rewind and fast forward jump</string>
     <!-- Title for the setting that controls skip-forward and rewind duration. -->
     <string name="settings.playback.seek_time.title">Skip amount</string>
+    <!-- Shake sensitivity option that needs the gentlest shake to restart the sleep timer. -->
+    <string name="settings.shake_sensitivity.high">High</string>
+    <!-- Shake sensitivity option that matches the old behavior and needs the strongest shake to restart the sleep timer. -->
+    <string name="settings.shake_sensitivity.low">Low</string>
+    <!-- Shake sensitivity option that is the default and needs a moderate shake to restart the sleep timer. -->
+    <string name="settings.shake_sensitivity.medium">Medium</string>
+    <!-- Explains the shake sensitivity setting. Shaking the phone restarts the sleep timer. -->
+    <string name="settings.shake_sensitivity.summary">How hard you shake your phone to restart the sleep timer</string>
+    <!-- Title of the settings section for how hard the listener shakes the phone to restart the sleep timer. -->
+    <string name="settings.shake_sensitivity.title">Shake sensitivity</string>
     <!-- Playful subtitle below the settings title. -->
     <string name="settings.subtitle">Make Voice yours</string>
     <!-- Settings support row for opening the FAQ. -->

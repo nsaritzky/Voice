@@ -49,6 +49,7 @@ import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.sleeptimer.SleepTimerPreference
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.ui.CoverColorsStore
@@ -508,6 +509,25 @@ class SettingsViewModelTest {
 
         viewModel.togglePureBlack()
         assertFalse(awaitItem().pureBlack)
+      }
+  }
+
+  @Test
+  fun `shake sensitivity changes update view state and the store`() = scope.runTest {
+    backgroundScope
+      .launchMolecule(RecompositionMode.Immediate) {
+        viewModel.viewState()
+      }
+      .filterNotNull()
+      .test {
+        assertEquals(expected = ShakeSensitivity.Medium, actual = awaitItem().shakeSensitivity)
+
+        viewModel.setShakeSensitivity(ShakeSensitivity.High)
+        assertEquals(expected = ShakeSensitivity.High, actual = awaitItem().shakeSensitivity)
+        assertEquals(
+          expected = ShakeSensitivity.High,
+          actual = sleepTimerPreferenceStore.data.first().shakeSensitivity,
+        )
       }
   }
 

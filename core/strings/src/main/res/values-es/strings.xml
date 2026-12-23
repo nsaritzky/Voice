@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Barra en la pantalla de bloqueo</string>
     <string name="settings.playback.seek_time.summary">Cuánto saltan el retroceso y el avance rápido</string>
     <string name="settings.playback.seek_time.title">Segundos de avance/retroceso</string>
+    <string name="settings.shake_sensitivity.high">Alta</string>
+    <string name="settings.shake_sensitivity.low">Baja</string>
+    <string name="settings.shake_sensitivity.medium">Media</string>
+    <string name="settings.shake_sensitivity.summary">Con qué fuerza agitas el teléfono para reiniciar el temporizador</string>
+    <string name="settings.shake_sensitivity.title">Sensibilidad al agitar</string>
     <string name="settings.subtitle">Haz Voice a tu medida</string>
     <string name="settings.support.faq.title">Preguntas frecuentes</string>
     <string name="settings.support.get_support.title">Obtener ayuda</string>

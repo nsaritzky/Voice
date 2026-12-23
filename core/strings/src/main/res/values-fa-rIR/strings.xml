@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">نوار پیشرفت در صفحه قفل</string>
     <string name="settings.playback.seek_time.summary">میزان پرش عقب و جلو بردن سریع</string>
     <string name="settings.playback.seek_time.title">میزان پرش</string>
+    <string name="settings.shake_sensitivity.high">زیاد</string>
+    <string name="settings.shake_sensitivity.low">کم</string>
+    <string name="settings.shake_sensitivity.medium">متوسط</string>
+    <string name="settings.shake_sensitivity.summary">چقدر محکم گوشی را تکان دهید تا تایمر خواب دوباره شروع شود</string>
+    <string name="settings.shake_sensitivity.title">حساسیت تکان دادن</string>
     <string name="settings.subtitle">Voice را مال خودتان کنید</string>
     <string name="settings.support.faq.title">سوالات متداول</string>
     <string name="settings.support.get_support.title">دریافت پشتیبانی</string>

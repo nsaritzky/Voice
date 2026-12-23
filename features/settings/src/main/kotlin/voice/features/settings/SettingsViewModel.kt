@@ -33,6 +33,7 @@ import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.ui.CoverColorsStore
 import voice.core.ui.DynamicColorAvailability
@@ -186,6 +187,7 @@ class SettingsViewModel(
           startTime = autoSleepTimer.autoSleepStartTime,
           endTime = autoSleepTimer.autoSleepEndTime,
         ),
+      shakeSensitivity = autoSleepTimer.shakeSensitivity,
       analyticsEnabled = analyticsEnabled,
       showAnalyticSetting = appInfoProvider.analyticsIncluded,
       showDeveloperMenu = showDeveloperMenu,
@@ -349,6 +351,14 @@ class SettingsViewModel(
     mainScope.launch {
       sleepTimerPreferenceStore.updateData { currentPrefs ->
         currentPrefs.copy(autoSleepEndTime = time)
+      }
+    }
+  }
+
+  override fun setShakeSensitivity(sensitivity: ShakeSensitivity) {
+    mainScope.launch {
+      sleepTimerPreferenceStore.updateData { currentPrefs ->
+        currentPrefs.copy(shakeSensitivity = sensitivity)
       }
     }
   }

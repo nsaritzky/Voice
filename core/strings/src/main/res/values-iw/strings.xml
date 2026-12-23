@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">פס ההתקדמות במסך הנעילה</string>
     <string name="settings.playback.seek_time.summary">כמה רחוק מדלגים בהרצה אחורה וקדימה</string>
     <string name="settings.playback.seek_time.title">משך הדילוג</string>
+    <string name="settings.shake_sensitivity.high">גבוהה</string>
+    <string name="settings.shake_sensitivity.low">נמוכה</string>
+    <string name="settings.shake_sensitivity.medium">בינונית</string>
+    <string name="settings.shake_sensitivity.summary">באיזו עוצמה יש לנער את הטלפון כדי להפעיל מחדש את טיימר-השינה</string>
+    <string name="settings.shake_sensitivity.title">רגישות לניעור</string>
     <string name="settings.subtitle">הפכו את Voice לשלכם</string>
     <string name="settings.support.faq.title">שאלות נפוצות</string>
     <string name="settings.support.get_support.title">תמיכה</string>

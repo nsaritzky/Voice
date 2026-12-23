@@ -532,6 +532,11 @@
     <string name="settings.playback.lock_screen_slider.title">Penggeser di layar kunci</string>
     <string name="settings.playback.seek_time.summary">Seberapa jauh mundur dan maju cepat melompat</string>
     <string name="settings.playback.seek_time.title">Durasi lompatan</string>
+    <string name="settings.shake_sensitivity.high">Tinggi</string>
+    <string name="settings.shake_sensitivity.low">Rendah</string>
+    <string name="settings.shake_sensitivity.medium">Sedang</string>
+    <string name="settings.shake_sensitivity.summary">Seberapa kuat Anda menggoyangkan ponsel untuk memulai ulang pengatur waktu tidur</string>
+    <string name="settings.shake_sensitivity.title">Sensitivitas goyangan</string>
     <string name="settings.subtitle">Jadikan Voice milik Anda</string>
     <string name="settings.support.faq.title">FAQ</string>
     <string name="settings.support.get_support.title">Dapatkan bantuan</string>

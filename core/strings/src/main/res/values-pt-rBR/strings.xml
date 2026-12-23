@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Barra na tela de bloqueio</string>
     <string name="settings.playback.seek_time.summary">Quanto tempo pular ao retroceder e avançar</string>
     <string name="settings.playback.seek_time.title">Duração do pulo</string>
+    <string name="settings.shake_sensitivity.high">Alta</string>
+    <string name="settings.shake_sensitivity.low">Baixa</string>
+    <string name="settings.shake_sensitivity.medium">Média</string>
+    <string name="settings.shake_sensitivity.summary">O quanto você precisa agitar o celular para reiniciar o desligamento automático</string>
+    <string name="settings.shake_sensitivity.title">Sensibilidade ao agitar</string>
     <string name="settings.subtitle">Deixe o Voice do seu jeito</string>
     <string name="settings.support.faq.title">Perguntas frequentes</string>
     <string name="settings.support.get_support.title">Obter ajuda</string>

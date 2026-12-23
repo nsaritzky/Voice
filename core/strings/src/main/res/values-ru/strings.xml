@@ -640,6 +640,11 @@
     <string name="settings.playback.lock_screen_slider.title">Ползунок на экране блокировки</string>
     <string name="settings.playback.seek_time.summary">Насколько далеко перематывают кнопки назад и вперёд</string>
     <string name="settings.playback.seek_time.title">Интервал перемотки</string>
+    <string name="settings.shake_sensitivity.high">Высокая</string>
+    <string name="settings.shake_sensitivity.low">Низкая</string>
+    <string name="settings.shake_sensitivity.medium">Средняя</string>
+    <string name="settings.shake_sensitivity.summary">Как сильно нужно встряхнуть телефон, чтобы снова запустить таймер сна</string>
+    <string name="settings.shake_sensitivity.title">Чувствительность к встряхиванию</string>
     <string name="settings.subtitle">Сделайте Voice своим</string>
     <string name="settings.support.faq.title">Частые вопросы</string>
     <string name="settings.support.get_support.title">Поддержка</string>

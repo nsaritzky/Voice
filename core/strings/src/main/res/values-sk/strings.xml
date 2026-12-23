@@ -640,6 +640,11 @@
     <string name="settings.playback.lock_screen_slider.title">Posúvač na uzamknutej obrazovke</string>
     <string name="settings.playback.seek_time.summary">Ako ďaleko skáče pretáčanie dozadu a dopredu</string>
     <string name="settings.playback.seek_time.title">Preskočiť o</string>
+    <string name="settings.shake_sensitivity.high">Vysoká</string>
+    <string name="settings.shake_sensitivity.low">Nízka</string>
+    <string name="settings.shake_sensitivity.medium">Stredná</string>
+    <string name="settings.shake_sensitivity.summary">Ako silno musíte zatriasť telefónom, aby sa časovač spánku znova spustil</string>
+    <string name="settings.shake_sensitivity.title">Citlivosť na zatrasenie</string>
     <string name="settings.subtitle">Prispôsobte si Voice</string>
     <string name="settings.support.faq.title">Často kladené otázky</string>
     <string name="settings.support.get_support.title">Podpora</string>

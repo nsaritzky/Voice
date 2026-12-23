@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">பூட்டுத் திரை ஸ்லைடர்</string>
     <string name="settings.playback.seek_time.summary">பின்னோக்கியும் முன்னோக்கியும் எவ்வளவு தாவும்</string>
     <string name="settings.playback.seek_time.title">தாவும் நேரம்</string>
+    <string name="settings.shake_sensitivity.high">அதிக</string>
+    <string name="settings.shake_sensitivity.low">குறைந்த</string>
+    <string name="settings.shake_sensitivity.medium">நடுத்தர</string>
+    <string name="settings.shake_sensitivity.summary">ஸ்லீப் டைமரை மீண்டும் தொடங்க, போனை எவ்வளவு வேகமாகக் குலுக்க வேண்டும்</string>
+    <string name="settings.shake_sensitivity.title">குலுக்கல் உணர்திறன்</string>
     <string name="settings.subtitle">Voice-ஐ உங்களுடையதாக்குங்கள்</string>
     <string name="settings.support.faq.title">கேள்விகள்</string>
     <string name="settings.support.get_support.title">ஆதரவை பெறு</string>

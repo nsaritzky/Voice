@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Barra no ecrã de bloqueio</string>
     <string name="settings.playback.seek_time.summary">Quanto tempo saltar ao recuar e avançar</string>
     <string name="settings.playback.seek_time.title">Duração do salto</string>
+    <string name="settings.shake_sensitivity.high">Alta</string>
+    <string name="settings.shake_sensitivity.low">Baixa</string>
+    <string name="settings.shake_sensitivity.medium">Média</string>
+    <string name="settings.shake_sensitivity.summary">A força com que agita o telemóvel para reiniciar o temporizador</string>
+    <string name="settings.shake_sensitivity.title">Sensibilidade ao agitar</string>
     <string name="settings.subtitle">Torne o Voice seu</string>
     <string name="settings.support.faq.title">Perguntas frequentes</string>
     <string name="settings.support.get_support.title">Obter ajuda</string>

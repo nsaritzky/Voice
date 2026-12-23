@@ -640,6 +640,11 @@
     <string name="settings.playback.lock_screen_slider.title">Suwak na ekranie blokady</string>
     <string name="settings.playback.seek_time.summary">O ile przewijają przyciski do tyłu i do przodu</string>
     <string name="settings.playback.seek_time.title">Przewiń o</string>
+    <string name="settings.shake_sensitivity.high">Wysoka</string>
+    <string name="settings.shake_sensitivity.low">Niska</string>
+    <string name="settings.shake_sensitivity.medium">Średnia</string>
+    <string name="settings.shake_sensitivity.summary">Jak mocno musisz potrząsnąć telefonem, aby ponownie uruchomić wyłącznik czasowy</string>
+    <string name="settings.shake_sensitivity.title">Czułość potrząsania</string>
     <string name="settings.subtitle">Voice na twoją modłę</string>
     <string name="settings.support.faq.title">Najczęściej zadawane pytania (FAQ)</string>
     <string name="settings.support.get_support.title">Uzyskaj pomoc</string>

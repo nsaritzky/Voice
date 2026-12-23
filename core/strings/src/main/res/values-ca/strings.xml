@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Barra a la pantalla de bloqueig</string>
     <string name="settings.playback.seek_time.summary">Quant salten el rebobinat i l\'avançament ràpid</string>
     <string name="settings.playback.seek_time.title">Durada del salt</string>
+    <string name="settings.shake_sensitivity.high">Alta</string>
+    <string name="settings.shake_sensitivity.low">Baixa</string>
+    <string name="settings.shake_sensitivity.medium">Mitjana</string>
+    <string name="settings.shake_sensitivity.summary">Com de fort heu de sacsejar el telèfon per tornar a iniciar el temporitzador de repòs</string>
+    <string name="settings.shake_sensitivity.title">Sensibilitat a la sacsejada</string>
     <string name="settings.subtitle">Deixeu Voice al vostre gust</string>
     <string name="settings.support.faq.title">Preguntes freqüents</string>
     <string name="settings.support.get_support.title">Obtén ajuda</string>

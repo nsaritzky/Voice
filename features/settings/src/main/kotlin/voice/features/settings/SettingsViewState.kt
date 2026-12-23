@@ -6,6 +6,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import voice.core.audiobookshelf.ServerKind
 import voice.core.data.supporter.SupporterBadge
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.ui.ThemeColorScheme
 import voice.core.ui.ThemeMode
 
@@ -21,6 +22,7 @@ data class SettingsViewState(
   val appVersion: String,
   val useGrid: Boolean,
   val autoSleepTimer: AutoSleepTimerViewState,
+  val shakeSensitivity: ShakeSensitivity,
   val showAnalyticSetting: Boolean,
   val analyticsEnabled: Boolean,
   val showDeveloperMenu: Boolean,
@@ -46,6 +48,7 @@ data class SettingsViewState(
         appVersion = "1.2.3",
         useGrid = true,
         autoSleepTimer = AutoSleepTimerViewState.preview(),
+        shakeSensitivity = ShakeSensitivity.Medium,
         analyticsEnabled = false,
         showAnalyticSetting = true,
         showDeveloperMenu = true,

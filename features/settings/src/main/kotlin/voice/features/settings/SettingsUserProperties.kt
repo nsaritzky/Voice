@@ -14,6 +14,7 @@ import voice.core.initializer.AppInitializer
 import voice.core.playback.AutoRewindAmountStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.sleeptimer.SleepTimerPreferenceStore
 import voice.core.ui.CoverColorsStore
 import voice.core.ui.GridMode
@@ -65,6 +66,13 @@ class SettingsUserProperties(
     report("auto_rewind", autoRewindAmountStore) { it.inWholeSeconds.toString() }
     report("lock_screen_slider", lockScreenSliderStore) { it.onOff() }
     report("auto_sleep_timer", sleepTimerPreferenceStore) { it.autoSleepTimerEnabled.onOff() }
+    report("shake_sensitivity", sleepTimerPreferenceStore) {
+      when (it.shakeSensitivity) {
+        ShakeSensitivity.Low -> "low"
+        ShakeSensitivity.Medium -> "medium"
+        ShakeSensitivity.High -> "high"
+      }
+    }
     report("library_layout", gridModeStore) {
       when (it) {
         GridMode.FOLLOW_DEVICE -> "follow_device"

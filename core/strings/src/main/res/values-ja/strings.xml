@@ -532,6 +532,11 @@
     <string name="settings.playback.lock_screen_slider.title">ロック画面のシークバー</string>
     <string name="settings.playback.seek_time.summary">巻き戻しと早送りでスキップする長さ</string>
     <string name="settings.playback.seek_time.title">スキップ量</string>
+    <string name="settings.shake_sensitivity.high">高</string>
+    <string name="settings.shake_sensitivity.low">低</string>
+    <string name="settings.shake_sensitivity.medium">中</string>
+    <string name="settings.shake_sensitivity.summary">スリープタイマーを再開するためにスマートフォンを振る強さ</string>
+    <string name="settings.shake_sensitivity.title">シェイクの感度</string>
     <string name="settings.subtitle">Voice を自分好みに</string>
     <string name="settings.support.faq.title">よくある質問</string>
     <string name="settings.support.get_support.title">サポート</string>

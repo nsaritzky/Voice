@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Regler auf dem Sperrbildschirm</string>
     <string name="settings.playback.seek_time.summary">Wie weit Zurück- und Vorspulen springen</string>
     <string name="settings.playback.seek_time.title">Vor- und zurückspulen</string>
+    <string name="settings.shake_sensitivity.high">Hoch</string>
+    <string name="settings.shake_sensitivity.low">Niedrig</string>
+    <string name="settings.shake_sensitivity.medium">Mittel</string>
+    <string name="settings.shake_sensitivity.summary">Wie stark Du Dein Handy schütteln musst, um den Einschlaf-Timer neu zu starten</string>
+    <string name="settings.shake_sensitivity.title">Schüttel-Empfindlichkeit</string>
     <string name="settings.subtitle">Mach Voice zu Deinem</string>
     <string name="settings.support.faq.title">Häufige Fragen</string>
     <string name="settings.support.get_support.title">Hilfe erhalten</string>

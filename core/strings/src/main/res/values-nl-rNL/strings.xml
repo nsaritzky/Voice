@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Schuifbalk op het vergrendelscherm</string>
     <string name="settings.playback.seek_time.summary">Hoe ver terugspoelen en vooruitspoelen springen</string>
     <string name="settings.playback.seek_time.title">Spoelafstand</string>
+    <string name="settings.shake_sensitivity.high">Hoog</string>
+    <string name="settings.shake_sensitivity.low">Laag</string>
+    <string name="settings.shake_sensitivity.medium">Gemiddeld</string>
+    <string name="settings.shake_sensitivity.summary">Hoe hard je moet schudden met je telefoon om de slaaptimer opnieuw te starten</string>
+    <string name="settings.shake_sensitivity.title">Schudgevoeligheid</string>
     <string name="settings.subtitle">Maak Voice helemaal van jou</string>
     <string name="settings.support.faq.title">Veelgestelde vragen</string>
     <string name="settings.support.get_support.title">Ondersteuning vragen</string>

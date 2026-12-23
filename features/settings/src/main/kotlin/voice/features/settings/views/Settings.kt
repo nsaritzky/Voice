@@ -62,6 +62,7 @@ import voice.features.settings.SettingsViewEffect
 import voice.features.settings.SettingsViewModel
 import voice.features.settings.SettingsViewState
 import voice.features.settings.views.sleeptimer.AutoSleepTimerSection
+import voice.features.settings.views.sleeptimer.ShakeSensitivitySection
 import voice.navigation.Destination
 import voice.navigation.NavEntryProvider
 
@@ -199,6 +200,13 @@ private fun LazyListScope.sections(
       onEnabledChange = listener::setAutoSleepTimer,
       onStartChange = listener::setAutoSleepTimerStart,
       onEndChange = listener::setAutoSleepTimerEnd,
+    )
+  }
+  section("shakeSensitivity") { modifier ->
+    ShakeSensitivitySection(
+      modifier = modifier,
+      shakeSensitivity = viewState.shakeSensitivity,
+      onShakeSensitivityChange = listener::setShakeSensitivity,
     )
   }
   section("help") { modifier ->

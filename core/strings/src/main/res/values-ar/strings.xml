@@ -712,6 +712,11 @@
     <string name="settings.playback.lock_screen_slider.title">شريط التقدم في شاشة القفل</string>
     <string name="settings.playback.seek_time.summary">مقدار القفز عند الإرجاع والتقديم السريع</string>
     <string name="settings.playback.seek_time.title">مقدار القفز</string>
+    <string name="settings.shake_sensitivity.high">عالية</string>
+    <string name="settings.shake_sensitivity.low">منخفضة</string>
+    <string name="settings.shake_sensitivity.medium">متوسطة</string>
+    <string name="settings.shake_sensitivity.summary">مدى قوة هزّ هاتفك لإعادة بدء مؤقت النوم</string>
+    <string name="settings.shake_sensitivity.title">حساسية الهزّ</string>
     <string name="settings.subtitle">تطبيق Voice على طريقتك</string>
     <string name="settings.support.faq.title">الأسئلة الشائعة</string>
     <string name="settings.support.get_support.title">الحصول على مساعدة</string>

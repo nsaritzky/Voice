@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Lukitusnäytön liukusäädin</string>
     <string name="settings.playback.seek_time.summary">Kuinka pitkälle taakse- ja eteenpäinkelaus hyppäävät</string>
     <string name="settings.playback.seek_time.title">Siirtymän pituus</string>
+    <string name="settings.shake_sensitivity.high">Korkea</string>
+    <string name="settings.shake_sensitivity.low">Matala</string>
+    <string name="settings.shake_sensitivity.medium">Keskitaso</string>
+    <string name="settings.shake_sensitivity.summary">Kuinka kovaa puhelinta pitää ravistaa, jotta uniajastin käynnistyy uudelleen</string>
+    <string name="settings.shake_sensitivity.title">Ravistusherkkyys</string>
     <string name="settings.subtitle">Tee Voicesta omasi</string>
     <string name="settings.support.faq.title">UKK</string>
     <string name="settings.support.get_support.title">Hanki apua</string>

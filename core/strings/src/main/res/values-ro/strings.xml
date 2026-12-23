@@ -604,6 +604,11 @@
     <string name="settings.playback.lock_screen_slider.title">Bara de pe ecranul de blocare</string>
     <string name="settings.playback.seek_time.summary">Cât de mult sar derularea înapoi și înainte</string>
     <string name="settings.playback.seek_time.title">Pas derulare</string>
+    <string name="settings.shake_sensitivity.high">Ridicată</string>
+    <string name="settings.shake_sensitivity.low">Scăzută</string>
+    <string name="settings.shake_sensitivity.medium">Medie</string>
+    <string name="settings.shake_sensitivity.summary">Cât de puternic scuturi telefonul pentru a reporni temporizatorul</string>
+    <string name="settings.shake_sensitivity.title">Sensibilitate la scuturare</string>
     <string name="settings.subtitle">Fă Voice al tău</string>
     <string name="settings.support.faq.title">Întrebări frecvente</string>
     <string name="settings.support.get_support.title">Obține ajutor</string>

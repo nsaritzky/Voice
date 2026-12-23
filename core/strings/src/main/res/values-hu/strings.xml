@@ -568,6 +568,11 @@
     <string name="settings.playback.lock_screen_slider.title">Csúszka a lezárási képernyőn</string>
     <string name="settings.playback.seek_time.summary">Mennyit ugrik a visszatekerés és az előretekerés</string>
     <string name="settings.playback.seek_time.title">Kihagyás mértéke</string>
+    <string name="settings.shake_sensitivity.high">Magas</string>
+    <string name="settings.shake_sensitivity.low">Alacsony</string>
+    <string name="settings.shake_sensitivity.medium">Közepes</string>
+    <string name="settings.shake_sensitivity.summary">Mennyire erősen kell megráznia a telefont az alvásidőzítő újraindításához</string>
+    <string name="settings.shake_sensitivity.title">Rázásérzékenység</string>
     <string name="settings.subtitle">Tegye a Voice-t a sajátjává</string>
     <string name="settings.support.faq.title">GYIK</string>
     <string name="settings.support.get_support.title">Segítségkérés</string>

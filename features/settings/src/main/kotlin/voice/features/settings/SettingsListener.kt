@@ -2,6 +2,7 @@ package voice.features.settings
 
 import java.time.LocalTime
 import kotlin.time.Duration
+import voice.core.sleeptimer.ShakeSensitivity
 import voice.core.ui.ThemeColorScheme
 import voice.core.ui.ThemeMode
 
@@ -43,6 +44,8 @@ interface SettingsListener {
   fun setAutoSleepTimerStart(time: LocalTime)
 
   fun setAutoSleepTimerEnd(time: LocalTime)
+
+  fun setShakeSensitivity(sensitivity: ShakeSensitivity)
 
   fun toggleAnalytics()
 
@@ -94,6 +97,8 @@ interface SettingsListener {
         override fun setAutoSleepTimerStart(time: LocalTime) {}
 
         override fun setAutoSleepTimerEnd(time: LocalTime) {}
+
+        override fun setShakeSensitivity(sensitivity: ShakeSensitivity) {}
 
         override fun toggleAnalytics() {}
 
