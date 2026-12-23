@@ -25,3 +25,6 @@ Voice only accepts pull requests the maintainer (PaulWoitaschek) asked for, see 
 
 - For a bug, write a bug report with clear steps to reproduce: https://github.com/PaulWoitaschek/Voice/issues/new?template=bug.yml
 - For anything else, write a feature request that describes the problem: https://github.com/PaulWoitaschek/Voice/discussions/new?category=ideas
+
+# Personal Fork
+This is a personal fork, so anything required solely for wider distribution (e.g. localization) is not necessary.
