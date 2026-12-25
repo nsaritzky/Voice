@@ -47,6 +47,7 @@ import voice.core.featureflag.MemoryFeatureFlag
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
+import voice.core.playback.DynamicRewindStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
 import voice.core.sleeptimer.ShakeSensitivity
@@ -73,6 +74,7 @@ class SettingsViewModelTest {
   private val pureBlackStore = MemoryDataStore(false)
   private val coverColorsStore = MemoryDataStore(true)
   private val autoRewindAmountStore = MemoryDataStore(10.seconds)
+  private val dynamicRewindStore = MemoryDataStore(false)
   private val seekTimeStore = MemoryDataStore(30.seconds)
   private val lockScreenSliderStore = MemoryDataStore(true)
   private val gridModeStore = MemoryDataStore(GridMode.GRID)
@@ -118,6 +120,7 @@ class SettingsViewModelTest {
       pureBlackStore = PureBlackStore(pureBlackStore),
       coverColorsStore = CoverColorsStore(coverColorsStore),
       autoRewindAmountStore = AutoRewindAmountStore(autoRewindAmountStore),
+      dynamicRewindStore = DynamicRewindStore(dynamicRewindStore),
       seekTimeStore = SeekTimeStore(seekTimeStore),
       lockScreenSliderStore = LockScreenSliderStore(lockScreenSliderStore),
       navigator = navigator,
@@ -472,6 +475,25 @@ class SettingsViewModelTest {
     viewModel.autoRewindAmountChanged(25.seconds)
     runCurrent()
     assertEquals(expected = 20.seconds, actual = autoRewindAmountStore.data.first())
+  }
+
+  @Test
+  fun `dynamic rewind can be turned on and off again`() = scope.runTest {
+    backgroundScope
+      .launchMolecule(RecompositionMode.Immediate) {
+        viewModel.viewState()
+      }
+      .filterNotNull()
+      .test {
+        assertFalse(awaitItem().dynamicRewind)
+
+        viewModel.toggleDynamicRewind()
+        assertTrue(awaitItem().dynamicRewind)
+        assertTrue(dynamicRewindStore.data.first())
+
+        viewModel.toggleDynamicRewind()
+        assertFalse(awaitItem().dynamicRewind)
+      }
   }
 
   @Test

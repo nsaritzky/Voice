@@ -31,6 +31,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -54,6 +55,7 @@ import voice.core.data.MarkData
 import voice.core.data.repo.ListeningHistoryRepo
 import voice.core.data.store.CurrentBookStore
 import voice.core.playback.AutoRewindAmountStore
+import voice.core.playback.DynamicRewindStore
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.MemoryDataStore
 import voice.core.playback.SeekTimeStore
@@ -83,6 +85,7 @@ class VoicePlayerTest {
 
   private val seekTimeStore = MemoryDataStore(2.seconds)
   private val autoRewindAmountStore = MemoryDataStore(2.seconds)
+  private val dynamicRewindStore = MemoryDataStore(false)
   private val lastPlaybackSpeedStore = MemoryDataStore(1F)
 
   private val internalPlayer =
@@ -133,9 +136,10 @@ class VoicePlayerTest {
   private val chapterMarkPlayer = ChapterMarkPlayer(internalPlayer)
   private val commandSourceResolver =
     mockk<CommandSourceResolver> { every { current() } returns null }
+  private var now = Instant.parse("2026-10-07T10:00:00Z")
   private val clock =
     object : Clock {
-      override fun now(): Instant = Instant.parse("2026-10-07T10:00:00Z")
+      override fun now(): Instant = this@VoicePlayerTest.now
     }
   private val statsRepo = MemoryListeningStatsRepo()
   private val historyRecorder =
@@ -169,6 +173,7 @@ class VoicePlayerTest {
       currentBookStoreId = CurrentBookStore(currentBookStore),
       seekTimeStore = SeekTimeStore(seekTimeStore),
       autoRewindAmountStore = AutoRewindAmountStore(autoRewindAmountStore),
+      dynamicRewindStore = DynamicRewindStore(dynamicRewindStore),
       lastPlaybackSpeedStore = LastPlaybackSpeedStore(lastPlaybackSpeedStore),
       scope = scope,
       volumeGain = VolumeGain(VolumeGainSetter()),
@@ -177,6 +182,7 @@ class VoicePlayerTest {
       historyRecorder = historyRecorder,
       commandSourceResolver = commandSourceResolver,
       listeningSessionRecorder = listeningSessionRecorder,
+      clock = clock,
     )
 
   @Test
@@ -1440,6 +1446,194 @@ class VoicePlayerTest {
     val pausedAt = player.currentPosition
 
     player.shouldHavePosition(0, pausedAt - 5_000)
+  }
+
+  @Test
+  fun `dynamic rewind skips fixed auto rewind on pause`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { true }
+    autoRewindAmountStore.updateData { 5.seconds }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+
+    player.shouldHavePosition(0, 40_000)
+  }
+
+  @Test
+  fun `dynamic rewind rewinds 3 seconds on immediate resume`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { true }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+    player.play()
+
+    player.shouldHavePosition(0, 37_000)
+  }
+
+  @Test
+  fun `dynamic rewind rewinds 16_5 seconds after 2 hours paused`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { true }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+    runCurrent()
+
+    now += 2.hours
+    player.play()
+
+    player.shouldHavePosition(0, 23_500)
+  }
+
+  @Test
+  fun `dynamic rewind rewinds 30 seconds after 4 hours and 10 hours paused`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { true }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+    runCurrent()
+
+    now += 4.hours
+    player.play()
+    player.shouldHavePosition(0, 10_000)
+
+    player.seekTo(0, 40_000)
+    player.pause()
+    runCurrent()
+
+    now += 10.hours
+    player.play()
+    player.shouldHavePosition(0, 10_000)
+  }
+
+  @Test
+  fun `dynamic rewind clamps to current chapter start`() = scope.runTest {
+    setMediaItems(
+      listOf(
+        chapter(
+          ChapterMark(startMs = 0, endMs = 11_999, name = null),
+          ChapterMark(startMs = 12_000, endMs = 60_000, name = null),
+        ),
+      ),
+    )
+    dynamicRewindStore.updateData { true }
+
+    player.seekTo(1, 5_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+    runCurrent()
+
+    now += 4.hours
+    player.play()
+
+    player.shouldHavePosition(1, 0)
+  }
+
+  @Test
+  fun `dynamic rewind rewinds a reloaded book based on stored lastPlayedAt`() = scope.runTest {
+    val chapters = listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null)))
+    setMediaItems(
+      chapters = chapters,
+      currentChapter = chapters[0],
+      positionInChapter = 40_000,
+      lastPlayedAt = now - 2.hours,
+    )
+    dynamicRewindStore.updateData { true }
+
+    player.prepare()
+    awaitReady()
+    player.play()
+
+    player.shouldHavePosition(0, 23_500)
+  }
+
+  @Test
+  fun `dynamic rewind does not rewind a never played book`() = scope.runTest {
+    val chapters = listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null)))
+    setMediaItems(
+      chapters = chapters,
+      currentChapter = chapters[0],
+      positionInChapter = 40_000,
+      lastPlayedAt = Instant.fromEpochMilliseconds(0),
+    )
+    dynamicRewindStore.updateData { true }
+
+    player.prepare()
+    awaitReady()
+    player.play()
+
+    player.shouldHavePosition(0, 40_000)
+  }
+
+  @Test
+  fun `dynamic rewind restarts a finished book at the start without rewinding`() = scope.runTest {
+    val chapters = twoChaptersOfAMinute()
+    setMediaItems(
+      chapters = chapters,
+      currentChapter = chapters[1],
+      positionInChapter = 60_000,
+      lastPlayedAt = now - 2.hours,
+    )
+    dynamicRewindStore.updateData { true }
+
+    player.prepare()
+    awaitReady()
+    player.play()
+
+    player.shouldHavePosition(0, 0)
+  }
+
+  @Test
+  fun `dynamic rewind does not rewind when pressing play while already playing`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { true }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    runCurrent()
+
+    now += 2.hours
+    player.play()
+
+    player.shouldHavePosition(0, 40_000)
+  }
+
+  @Test
+  fun `resuming after 2 hours without dynamic rewind does not rewind`() = scope.runTest {
+    setMediaItems(listOf(chapter(ChapterMark(startMs = 0, endMs = 60_000, name = null))))
+    dynamicRewindStore.updateData { false }
+    autoRewindAmountStore.updateData { 0.seconds }
+
+    player.seekTo(0, 40_000)
+    player.prepare()
+    awaitReady()
+    player.play()
+    player.pause()
+    runCurrent()
+
+    now += 2.hours
+    player.play()
+
+    player.shouldHavePosition(0, 40_000)
   }
 
   private fun oneChapter(): List<Chapter> =

@@ -3,6 +3,7 @@
 package voice.features.settings.views
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -95,10 +96,12 @@ private val STEP = 1.seconds
 internal fun ListeningSection(
   seekTime: Duration,
   autoRewind: Duration,
+  dynamicRewind: Boolean,
   onSeekTimeChange: (Duration) -> Unit,
   onSeekTimeStep: (Duration) -> Unit,
   onAutoRewindChange: (Duration) -> Unit,
   onAutoRewindStep: (Duration) -> Unit,
+  onDynamicRewindToggle: () -> Unit,
   lockScreenSlider: Boolean,
   onLockScreenSliderToggle: () -> Unit,
   modifier: Modifier = Modifier,
@@ -119,17 +122,40 @@ internal fun ListeningSection(
       illustration = { SkipIllustration(seekTime) },
     )
     Spacer(Modifier.height(28.dp))
-    SecondsSetting(
-      title = stringResource(StringsR.string.settings_playback_auto_rewind_title),
-      summary = stringResource(StringsR.string.settings_playback_auto_rewind_summary),
-      value = autoRewind,
-      range = AUTO_REWIND_RANGE,
-      presets = AUTO_REWIND_PRESETS,
-      onValueChange = onAutoRewindChange,
-      onStep = onAutoRewindStep,
-      illustration = { RewindIllustration(autoRewind, max = AUTO_REWIND_RANGE.endInclusive) },
+    // ux: keep the switch above the collapsible section so toggling it does not move the control
+    IslandSwitchRow(
+      title = stringResource(StringsR.string.settings_playback_dynamic_rewind_title),
+      checked = dynamicRewind,
+      onCheckedChange = { onDynamicRewindToggle() },
+      leading = {
+        ShapedIcon(
+          icon = UiR.drawable.ic_history,
+          shape = MaterialShapes.Clover4Leaf,
+          containerColor = MaterialTheme.colorScheme.secondary,
+          contentColor = MaterialTheme.colorScheme.onSecondary,
+        )
+      },
+      summary = {
+        Text(stringResource(StringsR.string.settings_playback_dynamic_rewind_summary))
+      },
     )
-    Spacer(Modifier.height(20.dp))
+    AnimatedVisibility(visible = !dynamicRewind) {
+      Column {
+        Spacer(Modifier.height(20.dp))
+        SecondsSetting(
+          title = stringResource(StringsR.string.settings_playback_auto_rewind_title),
+          summary = stringResource(StringsR.string.settings_playback_auto_rewind_summary),
+          value = autoRewind,
+          range = AUTO_REWIND_RANGE,
+          presets = AUTO_REWIND_PRESETS,
+          onValueChange = onAutoRewindChange,
+          onStep = onAutoRewindStep,
+          illustration = { RewindIllustration(autoRewind, max = AUTO_REWIND_RANGE.endInclusive) },
+        )
+        Spacer(Modifier.height(12.dp))
+      }
+    }
+    Spacer(Modifier.height(8.dp))
     IslandSwitchRow(
       title = stringResource(StringsR.string.settings_playback_lock_screen_slider_title),
       checked = lockScreenSlider,

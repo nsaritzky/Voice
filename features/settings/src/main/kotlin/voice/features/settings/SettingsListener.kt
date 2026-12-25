@@ -27,6 +27,8 @@ interface SettingsListener {
 
   fun autoRewindAmountStepped(step: Duration)
 
+  fun toggleDynamicRewind()
+
   fun toggleLockScreenSlider()
 
   fun getSupport()
@@ -79,6 +81,8 @@ interface SettingsListener {
         override fun autoRewindAmountChanged(amount: Duration) {}
 
         override fun autoRewindAmountStepped(step: Duration) {}
+
+        override fun toggleDynamicRewind() {}
 
         override fun toggleLockScreenSlider() {}
 

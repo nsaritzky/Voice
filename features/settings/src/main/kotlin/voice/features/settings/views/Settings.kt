@@ -184,10 +184,12 @@ private fun LazyListScope.sections(
       modifier = modifier,
       seekTime = viewState.seekTime,
       autoRewind = viewState.autoRewind,
+      dynamicRewind = viewState.dynamicRewind,
       onSeekTimeChange = listener::seekAmountChanged,
       onSeekTimeStep = listener::seekAmountStepped,
       onAutoRewindChange = listener::autoRewindAmountChanged,
       onAutoRewindStep = listener::autoRewindAmountStepped,
+      onDynamicRewindToggle = listener::toggleDynamicRewind,
       lockScreenSlider = viewState.lockScreenSlider,
       onLockScreenSliderToggle = listener::toggleLockScreenSlider,
     )

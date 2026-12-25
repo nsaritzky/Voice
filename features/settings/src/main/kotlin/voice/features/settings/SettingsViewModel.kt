@@ -31,6 +31,7 @@ import voice.core.documentfile.nameWithoutExtension
 import voice.core.kioskmode.KioskModeDemoData
 import voice.core.kioskmode.KioskModeFeatureFlag
 import voice.core.playback.AutoRewindAmountStore
+import voice.core.playback.DynamicRewindStore
 import voice.core.playback.LockScreenSliderStore
 import voice.core.playback.SeekTimeStore
 import voice.core.sleeptimer.ShakeSensitivity
@@ -56,6 +57,7 @@ class SettingsViewModel(
   private val pureBlackStore: PureBlackStore,
   private val coverColorsStore: CoverColorsStore,
   private val autoRewindAmountStore: AutoRewindAmountStore,
+  private val dynamicRewindStore: DynamicRewindStore,
   private val seekTimeStore: SeekTimeStore,
   private val lockScreenSliderStore: LockScreenSliderStore,
   private val navigator: Navigator,
@@ -96,6 +98,11 @@ class SettingsViewModel(
     val coverColors = remember { coverColorsStore.data }.collectAsState(initial = null).value
     val autoRewindAmount = remember {
       autoRewindAmountStore.data
+    }
+      .collectAsState(initial = null)
+      .value
+    val dynamicRewind = remember {
+      dynamicRewindStore.data
     }
       .collectAsState(initial = null)
       .value
@@ -152,6 +159,7 @@ class SettingsViewModel(
         pureBlack == null ||
         coverColors == null ||
         autoRewindAmount == null ||
+        dynamicRewind == null ||
         seekTime == null ||
         lockScreenSlider == null ||
         gridMode == null ||
@@ -173,6 +181,7 @@ class SettingsViewModel(
       dynamicColorAvailable = dynamicColorAvailable,
       seekTime = seekTime,
       autoRewind = autoRewindAmount,
+      dynamicRewind = dynamicRewind,
       lockScreenSlider = lockScreenSlider,
       appVersion = appInfoProvider.versionName,
       useGrid =
@@ -285,6 +294,12 @@ class SettingsViewModel(
   override fun autoRewindAmountStepped(step: Duration) {
     mainScope.launch {
       autoRewindAmountStore.updateData { (it + step).coerceIn(AUTO_REWIND_RANGE) }
+    }
+  }
+
+  override fun toggleDynamicRewind() {
+    mainScope.launch {
+      dynamicRewindStore.updateData { !it }
     }
   }
 

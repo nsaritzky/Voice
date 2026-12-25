@@ -9,18 +9,21 @@ import dev.zacsweers.metro.SingleIn
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.ZERO
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import voice.core.analytics.api.Analytics
 import voice.core.data.BOOKORBIT_SCHEME
 import voice.core.data.BookContent
+import voice.core.data.BookId
 import voice.core.data.ListeningEvent
 import voice.core.data.isRemote
 import voice.core.data.repo.BookRepository
 import voice.core.data.store.CurrentBookStore
 import voice.core.logging.api.Logger
 import voice.core.playback.AutoRewindAmountStore
+import voice.core.playback.DynamicRewindStore
 import voice.core.playback.LastPlaybackSpeedStore
 import voice.core.playback.SeekTimeStore
 import voice.core.playback.di.PlaybackScope
@@ -47,6 +50,7 @@ class VoicePlayer(
   private val currentBookStoreId: CurrentBookStore,
   private val seekTimeStore: SeekTimeStore,
   private val autoRewindAmountStore: AutoRewindAmountStore,
+  private val dynamicRewindStore: DynamicRewindStore,
   private val lastPlaybackSpeedStore: LastPlaybackSpeedStore,
   private val scope: CoroutineScope,
   private val volumeGain: VolumeGain,
@@ -55,9 +59,11 @@ class VoicePlayer(
   private val historyRecorder: ListeningHistoryRecorder,
   private val commandSourceResolver: CommandSourceResolver,
   private val listeningSessionRecorder: ListeningSessionRecorder,
+  private val clock: Clock,
 ) : ForwardingPlayer(player) {
 
   private var skipSilence = false
+  private var bookLastPlayedAt: Pair<BookId, Instant>? = null
 
   private val endOfChapterSleepTimerListener =
     object : Player.Listener {
@@ -108,8 +114,11 @@ class VoicePlayer(
         playWhenReady: Boolean,
         reason: Int,
       ) {
-        if (!playWhenReady && reason in autoRewindReasons) {
-          autoRewind()
+        if (!playWhenReady) {
+          player.currentBookId()?.let { bookLastPlayedAt = it to clock.now() }
+          if (reason in autoRewindReasons) {
+            autoRewind()
+          }
         }
       }
     }
@@ -290,13 +299,19 @@ class VoicePlayer(
         position = player.playbackPosition(),
       )
     }
-    if (playWhenReady && (!getPlayWhenReady() || stopped)) {
+    val startingPlayback = playWhenReady && (!getPlayWhenReady() || stopped)
+    val restartedFromEnd = startingPlayback && isAtTheEndOfTheBook()
+    if (startingPlayback) {
       stopped = false
-      if (isAtTheEndOfTheBook()) player.seekTo(0, 0)
+      if (restartedFromEnd) player.seekTo(0, 0)
       trackPlay(source)
     }
 
     if (playWhenReady) {
+      // order: compute elapsed time for dynamic rewind before updateLastPlayedAt overwrites it
+      if (startingPlayback && !restartedFromEnd) {
+        dynamicRewind()
+      }
       updateLastPlayedAt()
       rememberSpeed(playbackParameters.speed)
     } else {
@@ -342,11 +357,30 @@ class VoicePlayer(
       player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: ZERO
     if (currentPosition > ZERO) {
       scope.launch {
+        if (dynamicRewindStore.data.first()) return@launch
         player.seekBackBy(
           rewind = autoRewindAmountStore.data.first(),
           crossMediaItems = false,
         )
       }
+    }
+  }
+
+  private fun dynamicRewind() {
+    val bookId = player.currentBookId() ?: return
+    val currentPosition =
+      player.currentPosition.takeUnless { it == C.TIME_UNSET }?.milliseconds ?: ZERO
+    if (currentPosition <= ZERO) return
+    val lastPlayedAt = bookLastPlayedAt?.takeIf { it.first == bookId }?.second ?: return
+    // guard: never-played books have epoch 0 as lastPlayedAt
+    if (lastPlayedAt == Instant.fromEpochMilliseconds(0)) return
+    val elapsed = clock.now() - lastPlayedAt
+    scope.launch {
+      if (!dynamicRewindStore.data.first()) return@launch
+      player.seekBackBy(
+        rewind = dynamicRewindAmount(elapsed),
+        crossMediaItems = false,
+      )
     }
   }
 
@@ -358,14 +392,17 @@ class VoicePlayer(
     // guard: the book that plays, which can differ from the current book until the app loads that
     // one
     val bookId = player.currentBookId() ?: return
+    val now = clock.now()
+    bookLastPlayedAt = bookId to now
     scope.launch {
       repo.updateBook(bookId) {
-        it.copy(lastPlayedAt = Clock.System.now())
+        it.copy(lastPlayedAt = now)
       }
     }
   }
 
   fun applySettings(content: BookContent) {
+    bookLastPlayedAt = content.id to content.lastPlayedAt
     player.setPlaybackSpeed(content.playbackSpeed)
     skipSilence = content.skipSilence
     player.setSkipSilenceEnabled(content.skipSilence)

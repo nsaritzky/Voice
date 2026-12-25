@@ -27,6 +27,7 @@ class PositionUpdater(
   private val bookRepo: BookRepository,
   private val scope: CoroutineScope,
   private val playStateManager: PlayStateManager,
+  private val clock: Clock,
 ) : Player.Listener {
 
   private var player: Player? = null
@@ -45,7 +46,7 @@ class PositionUpdater(
           if (playing) {
             while (true) {
               delay(30.seconds)
-              flushPositionNow()
+              flushPositionNow(updateLastPlayedAt = true)
             }
           }
         }
@@ -57,19 +58,21 @@ class PositionUpdater(
     newPosition: Player.PositionInfo,
     reason: Int,
   ) {
-    flushPosition()
+    flushPosition(updateLastPlayedAt = player?.playWhenReady == true)
   }
 
   override fun onPlayWhenReadyChanged(
     playWhenReady: Boolean,
     reason: Int,
   ) {
-    flushPosition()
+    flushPosition(updateLastPlayedAt = true)
   }
 
   override fun onPlaybackStateChanged(playbackState: Int) {
     if (playbackState == Player.STATE_IDLE || playbackState == Player.STATE_ENDED) {
-      flushPosition()
+      flushPosition(
+        updateLastPlayedAt = playbackState == Player.STATE_ENDED || player?.playWhenReady == true,
+      )
     }
   }
 
@@ -77,16 +80,18 @@ class PositionUpdater(
     mediaItem: MediaItem?,
     reason: Int,
   ) {
-    flushPosition()
+    // guard: loading a book should not overwrite lastPlayedAt before playback starts
+    if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) return
+    flushPosition(updateLastPlayedAt = player?.playWhenReady == true)
   }
 
-  private fun flushPosition() {
+  private fun flushPosition(updateLastPlayedAt: Boolean) {
     scope.launch {
-      flushPositionNow()
+      flushPositionNow(updateLastPlayedAt)
     }
   }
 
-  suspend fun flushPositionNow() {
+  suspend fun flushPositionNow(updateLastPlayedAt: Boolean = player?.playWhenReady == true) {
     val player = player ?: return
     val mediaItem = player.currentMediaItem ?: return
     val currentPosition = player.currentPosition.takeIf { it >= 0 } ?: return
@@ -99,7 +104,7 @@ class PositionUpdater(
         content.copy(
           currentChapter = chapterId,
           positionInChapter = positionInChapter,
-          lastPlayedAt = Clock.System.now(),
+          lastPlayedAt = if (updateLastPlayedAt) clock.now() else content.lastPlayedAt,
         )
       } else {
         Logger.v("Media item not in the current book")
